@@ -1,7 +1,7 @@
 // Edit this file to update the site's content.
 // Each job lists its roles newest first.
 export const profile = {
-  name: 'Ian Armstrong',
+  name: 'Ian Wesley Armstrong',
   tagline: 'AI and data engineer.',
   bio: '',
   links: [
