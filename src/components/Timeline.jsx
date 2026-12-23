@@ -1,7 +1,6 @@
 import * as d3 from 'd3'
 import { useEffect, useRef, useState } from 'react'
 import { companies, lookFor, roles } from '@/lib/career'
-import { TILE, TILE_RADIUS, shapes } from '@/lib/shapes'
 
 const ROW = 40
 const GAP = 8
@@ -47,7 +46,6 @@ export function Timeline({ active, onActive }) {
       .join((enter) => {
         const g = enter.append('g')
         g.append('rect').attr('width', 0)
-        g.append('path').attr('opacity', 0)
         return g
       })
       .attr('class', 'cursor-pointer transition-opacity duration-150')
@@ -74,23 +72,6 @@ export function Timeline({ active, onActive }) {
         .attr('width', blockWidth)
     } else rects.attr('width', blockWidth)
 
-    const markSize = bh * 0.8
-    const marks = blocks
-      .select('path')
-      .interrupt()
-      .attr('fill-rule', 'evenodd')
-      .attr('d', (d) => shapes[lookFor(d.company).shape])
-      .attr('clip-path', 'url(#mark-clip)')
-      .attr('transform', (d) => `translate(${blockX(d) + bh * 0.1},${y(d.company) + bh * 0.1}) scale(${markSize / TILE})`)
-      .style('fill', (d) => lookFor(d.company).mark)
-    const markOpacity = (d) => (blockWidth(d) > bh * 1.2 ? 1 : 0)
-    if (intro) {
-      marks
-        .transition()
-        .delay((_, i) => 400 + i * 140)
-        .duration(400)
-        .attr('opacity', markOpacity)
-    } else marks.attr('opacity', markOpacity)
 
     const years = x.ticks(d3.timeYear.every(1))
     svg
@@ -123,9 +104,6 @@ export function Timeline({ active, onActive }) {
   return (
     <div ref={ref} className="w-full">
       <svg width={width} height={height} className="block overflow-visible" role="img" aria-label="Career timeline">
-        <clipPath id="mark-clip">
-          <rect width={TILE} height={TILE} rx={TILE_RADIUS * 1.5} />
-        </clipPath>
         <g className="blocks" />
         <g className="axis" />
       </svg>

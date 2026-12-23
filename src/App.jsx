@@ -1,7 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { KeyGrid } from '@/components/KeyGrid'
-import { KeyIcon } from '@/components/KeyIcon'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Timeline } from '@/components/Timeline'
 import { Button } from '@/components/ui/button'
@@ -64,12 +63,9 @@ export default function App() {
                 className="-mx-3 flex items-center justify-between gap-4 rounded-md px-3 py-3 transition-colors data-[active=true]:bg-muted"
                 data-active={active === role.id}
               >
-                <div className="flex items-center gap-3">
-                  <KeyIcon company={role.company} />
-                  <div>
-                    <p className="font-medium">{role.title}</p>
-                    <p className="text-sm text-muted-foreground">{role.company}</p>
-                  </div>
+                <div>
+                  <p className="font-medium">{role.title}</p>
+                  <p className="text-sm text-muted-foreground">{role.company}</p>
                 </div>
                 <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                   {role.start} – {role.end}
