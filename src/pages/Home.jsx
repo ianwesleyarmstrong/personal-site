@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { MarkovChain } from '@/components/MarkovChain'
 import { Timeline } from '@/components/Timeline'
 import { roles } from '@/lib/career'
 import { profile } from '@/profile.js'
@@ -14,13 +13,10 @@ export function Home() {
 
   return (
     <div className="page">
-      <section className="grid grid-cols-[1fr_min(32%,100%-12rem)] md:grid-cols-[1fr_16rem] items-center gap-y-4 pb-8 sm:pb-12">
+      <section className="flex flex-col gap-4 pb-8 sm:pb-12">
         <h1 className="title md:text-display">{profile.name}</h1>
-        <div className="col-start-2 row-start-1 sm:row-span-2">
-          <MarkovChain />
-        </div>
         {NOW && (
-          <p className="subtitle col-span-full mt-0 self-start sm:col-span-1">
+          <p className="subtitle mt-0">
             {NOW.title}, {NOW.company}
           </p>
         )}
