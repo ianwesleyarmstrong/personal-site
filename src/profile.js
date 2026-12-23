@@ -5,7 +5,7 @@ export const profile = {
   bio: 'TODO: a sentence or two about what you work on and what you care about.',
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/TODO' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },
     { label: 'Email', href: 'mailto:TODO@example.com' },
   ],
   jobs: [
