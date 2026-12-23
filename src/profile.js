@@ -4,8 +4,15 @@ export const profile = {
   name: 'Ian Wesley Armstrong',
   location: 'New York City',
   role: 'Software engineer',
-  // Topics only for now; add a `body` line to any of them later.
-  interests: [{ title: 'Observability' }, { title: 'Infrastructure as code' }, { title: 'Data quality' }, { title: 'ML / RL' }],
+  interests: [
+    { title: 'Observability', body: 'Understanding agents and systems.' },
+    { title: 'Infrastructure as code', body: 'Kubernetes, and how it enables distributed systems.' },
+    { title: 'Data quality', body: 'Schemas, and how good-quality data feeds into other systems.' },
+    {
+      title: 'ML / RL',
+      body: 'RL environments and NLP. Building systems and platforms for data-driven decisions at scale, and RL environment quality.',
+    },
+  ],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },
