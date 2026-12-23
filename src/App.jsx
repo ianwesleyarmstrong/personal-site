@@ -85,7 +85,7 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="flex min-h-svh flex-col pl-10 xl:pl-0">
+      <div className="flex min-h-svh flex-col pl-[57px] xl:pl-0">
         <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
             <TabKeys tabs={TABS} />

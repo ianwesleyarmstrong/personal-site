@@ -59,11 +59,11 @@ export function TraceDock({ open, onOpen, onClose }) {
     return () => removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  // Collapsed: a thin full-height rail. Its top row lines up with the site header.
+  // Collapsed: a full-height rail as wide as the header is tall, so its top cell is square.
   if (!open)
     return (
-      <aside aria-label="Traces" className="fixed inset-y-0 left-0 z-30 flex w-10 flex-col border-r bg-background">
-        <div className="box-content flex h-14 shrink-0 items-center border-b pl-1">
+      <aside aria-label="Traces" className="fixed inset-y-0 left-0 z-30 flex w-[57px] flex-col border-r bg-background">
+        <div className="box-content flex h-14 shrink-0 items-center border-b pl-3">
           <button
             type="button"
             onClick={onOpen}
@@ -102,8 +102,8 @@ export function TraceDock({ open, onOpen, onClose }) {
     >
       {/* Same height as the site header (h-14 plus its 1px rule), so the rules line up. */}
       {/* Same height as the site header (h-14 plus its 1px rule), so the rules line up. The
-          toggle sits where it sits on the collapsed rail (4px in), so it never moves. */}
-      <div className="box-content flex h-14 shrink-0 items-center gap-3 border-b pl-1">
+          toggle sits where it sits on the collapsed rail (12px in on every side), so it never moves. */}
+      <div className="box-content flex h-14 shrink-0 items-center gap-3 border-b pl-3">
         <button
           type="button"
           onClick={onClose}
