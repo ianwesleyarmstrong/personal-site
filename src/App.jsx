@@ -66,29 +66,18 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="flex min-h-svh flex-col">
+      <div className="flex min-h-svh flex-col pl-10 xl:pl-0">
         <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
             <TabKeys tabs={TABS} />
             <div className="flex items-center gap-1.5 sm:gap-2">
-              {!tracesOpen && (
-                <button
-                  type="button"
-                  aria-expanded={false}
-                  aria-controls="traces-drawer"
-                  onClick={() => setOpen(true)}
-                  className="h-8 border border-foreground/25 px-2 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:border-foreground hover:text-foreground sm:px-2.5"
-                >
-                  Traces
-                </button>
-              )}
               <ThemeToggle />
             </div>
           </div>
         </header>
 
-        {/* Traces of this page, docked full height on the left. Collapsible at every size. */}
-        <TraceDock open={tracesOpen} onClose={() => setOpen(false)} />
+        {/* Traces of this page, docked full height on the left. Collapses to a rail. */}
+        <TraceDock open={tracesOpen} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
           <Routes>

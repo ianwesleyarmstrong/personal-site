@@ -19,7 +19,7 @@ function storedWidth() {
 // The trace panel, docked full height to the left edge. Its top row lines up with the site
 // header. By default it fills the margin on xl screens and is a drawer below that. Drag its
 // right edge (or use the arrow keys on it) to resize; double-click the edge to reset.
-export function TraceDock({ open, onClose }) {
+export function TraceDock({ open, onOpen, onClose }) {
   const [width, setWidth] = useState(storedWidth) // null: fit the margin
   const save = (w) => {
     setWidth(w)
@@ -59,7 +59,37 @@ export function TraceDock({ open, onClose }) {
     return () => removeEventListener('keydown', onKey)
   }, [open, onClose])
 
-  if (!open) return null
+  // Collapsed: a thin full-height rail. Its top row lines up with the site header.
+  if (!open)
+    return (
+      <aside aria-label="Traces" className="fixed inset-y-0 left-0 z-30 flex w-10 flex-col border-r bg-background">
+        <div className="box-content flex h-14 shrink-0 items-center justify-center border-b">
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label="Show traces"
+            aria-expanded={false}
+            aria-controls="traces-drawer"
+            title="Show traces"
+            className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+          >
+            ›
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={onOpen}
+          tabIndex={-1}
+          aria-hidden
+          className="group flex flex-1 items-start justify-center pt-6 hover:bg-muted"
+        >
+          <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase [writing-mode:vertical-rl] group-hover:text-foreground">
+            Traces
+          </span>
+        </button>
+      </aside>
+    )
+
   return (
     <aside
       id="traces-drawer"
