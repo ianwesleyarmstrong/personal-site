@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { reducedMotion } from '@/lib/motion'
 import { addSpan, endSpan, startTrace } from '@/lib/trace'
 import { cn } from '@/lib/utils'
@@ -92,8 +93,11 @@ export function ThemeToggle() {
       return
     }
 
-    const el = document.documentElement
-    const step = reducedMotion() ? 0 : STEP_MS
+    // The plan rows tick through one by one, but the page changes once, at the end, with a
+    // cross-fade. Changing the live tokens one at a time showed broken half-light, half-dark
+    // states (light text on a light background) for half a second.
+    const quick = reducedMotion()
+    const step = quick ? 0 : STEP_MS
     const started = performance.now()
     const applySpan = addSpan(trace, { name: 'apply' })
     const modify = addSpan(trace, { name: 'theme.tokens: modify', parent: applySpan })
@@ -101,20 +105,25 @@ export function ThemeToggle() {
     changes.forEach((c, i) =>
       later(() => {
         const t = performance.now()
-        el.style.setProperty(`--${c.name}`, c.to)
-        addSpan(trace, { name: `set ${c.name}`, parent: modify, start: t, end: t + step })
+        addSpan(trace, { name: `stage ${c.name}`, parent: modify, start: t, end: t + step })
         setRun((r) => ({ ...r, applied: i + 1 }))
       }, i * step),
     )
     later(() => {
-      const t = performance.now()
-      commit(next)
-      for (const c of changes) el.style.removeProperty(`--${c.name}`)
-      addSpan(trace, { name: 'commit .dark', parent: applySpan, start: t, end: performance.now() })
       endSpan(trace, modify)
-      endSpan(trace, applySpan)
-      setRun((r) => ({ ...r, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) }))
-      later(() => setRun(null), HOLD_MS)
+      const swap = addSpan(trace, { name: 'swap theme', parent: applySpan })
+      const finish = () => {
+        endSpan(trace, swap)
+        endSpan(trace, applySpan)
+        setRun((r) => r && { ...r, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) })
+        later(() => setRun(null), HOLD_MS)
+      }
+      // flushSync so the switch's own label and knob change inside the same transition.
+      const change = () => flushSync(() => commit(next))
+      if (quick || !document.startViewTransition) {
+        change()
+        finish()
+      } else document.startViewTransition(change).finished.finally(finish)
     }, changes.length * step + 20)
   }
 
