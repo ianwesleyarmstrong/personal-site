@@ -4,12 +4,8 @@ export const profile = {
   name: 'Ian Wesley Armstrong',
   location: 'New York City',
   role: 'Software engineer',
-  interests: [
-    { title: 'RL environments and evals', body: 'Building RL environments and evals for agents.' },
-    { title: 'ML systems', body: 'Observability for ML systems.' },
-    { title: 'Infrastructure as code', body: 'Kubernetes, GitOps and observability, applied to agentic systems.' },
-    { title: 'Data engineering', body: 'Data engineering as the foundation for AI engineering.' },
-  ],
+  // Topics only for now; add a `body` line to any of them later.
+  interests: [{ title: 'Observability' }, { title: 'Infrastructure as code' }, { title: 'Data quality' }, { title: 'ML / RL' }],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },
