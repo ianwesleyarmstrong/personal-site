@@ -12,11 +12,6 @@ import { profile } from '@/profile.js'
 
 const YEAR = new Date().getFullYear()
 const NOW = roles.find((r) => r.current)
-const INITIALS = profile.name
-  .split(' ')
-  .map((w) => w[0])
-  .join('')
-  .toLowerCase()
 
 export default function App() {
   const [active, setActive] = useState(null)
@@ -25,8 +20,7 @@ export default function App() {
   return (
     <TooltipProvider>
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <header className="flex items-center justify-between py-6">
-          <span className="font-mono text-sm text-muted-foreground">{INITIALS}</span>
+        <header className="flex items-center justify-end py-6">
           <nav className="flex items-center gap-1">
             {links.map((link) => (
               <Button
