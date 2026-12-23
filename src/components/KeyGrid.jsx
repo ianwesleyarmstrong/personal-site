@@ -2,128 +2,108 @@ import * as d3 from 'd3'
 import { useEffect, useRef } from 'react'
 import { shapes } from '@/lib/shapes'
 
-const TARGET = 68
-const GAP = 3
+const COLS = 10
+const ROWS = 3
+const S = 100 // key size in viewBox units; the SVG scales as one picture, so nothing reflows on resize
+const GAP = 5
 const KINDS = ['blank', 'blank', 'key', 'ring', 'dial', 'half', 'slot', 'grille', 'grille']
 
-const pick = (list) => list[Math.floor(Math.random() * list.length)]
-
 // Mostly stone keys with graphite marks; orange and olive appear rarely, as on a Braun panel.
-function roll(key) {
-  const p = Math.random()
+function roll(key, rand) {
+  const p = rand()
   key.fill = p < 0.06 ? 'var(--rams-orange)' : p < 0.09 ? 'var(--rams-olive)' : p < 0.2 ? 'var(--rams-graphite)' : 'var(--rams-stone)'
-  key.mark = key.fill === 'var(--rams-stone)' ? (Math.random() < 0.08 ? 'var(--rams-orange)' : 'var(--rams-graphite)') : 'var(--background)'
-  key.kind = pick(KINDS)
-  key.turn = (key.turn ?? 0) + 90 * (1 + Math.floor(Math.random() * 3))
+  key.mark = key.fill === 'var(--rams-stone)' ? (rand() < 0.08 ? 'var(--rams-orange)' : 'var(--rams-graphite)') : 'var(--background)'
+  key.kind = KINDS[Math.floor(rand() * KINDS.length)]
+  key.turn = (key.turn ?? 0) + 90 * (1 + Math.floor(rand() * 3))
 }
 
-const scaled = (s, k) => `translate(${s / 2},${s / 2}) scale(${k}) translate(${-s / 2},${-s / 2})`
+const scaled = (k) => `translate(${S / 2},${S / 2}) scale(${k}) translate(${-S / 2},${-S / 2})`
 
-// A panel of keys, grilles and dials; one key changes at a time. `clearRef` marks the area left empty.
-export function KeyGrid({ clearRef }) {
+// A fixed panel of keys, grilles and dials. The starting layout is seeded, so every visit and width looks the same.
+export function KeyGrid() {
   const ref = useRef(null)
 
   useEffect(() => {
     const svg = d3.select(ref.current)
-    const host = ref.current.parentElement
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let keys = []
-    let s = TARGET
-    let first = true
+    const seeded = d3.randomLcg(0.42)
+    const keys = d3.range(COLS * ROWS).map((i) => ({ c: i % COLS, r: Math.floor(i / COLS) }))
+    keys.forEach((k) => roll(k, seeded))
 
     function press(node, key) {
-      roll(key)
+      roll(key, Math.random)
       const inner = d3.select(node).select('g')
       inner
         .transition()
         .duration(140)
         .ease(d3.easeCubicIn)
-        .attr('transform', scaled(s, 0.9))
+        .attr('transform', scaled(0.9))
         .on('end', () => {
           inner.select('rect').style('fill', key.fill)
-          inner.select('path').attr('d', shapes[key.kind](s)).style('fill', key.mark)
+          inner.select('path').attr('d', shapes[key.kind](S)).style('fill', key.mark)
         })
         .transition()
         .duration(380)
         .ease(d3.easeBackOut)
-        .attr('transform', scaled(s, 1))
-      inner.select('path').transition().duration(520).attr('transform', `rotate(${key.turn} ${s / 2} ${s / 2})`)
+        .attr('transform', scaled(1))
+      inner.select('path').transition().duration(520).attr('transform', `rotate(${key.turn} ${S / 2} ${S / 2})`)
     }
 
-    function build() {
-      const hb = host.getBoundingClientRect()
-      const cols = Math.max(4, Math.round(hb.width / TARGET))
-      s = hb.width / cols
-      const rows = Math.ceil(hb.height / s)
-      const cb = clearRef.current?.getBoundingClientRect()
-      const clear = cb && {
-        x0: cb.left - hb.left - GAP,
-        x1: cb.right - hb.left + GAP,
-        y0: cb.top - hb.top - GAP,
-        y1: cb.bottom - hb.top + GAP,
-      }
-      const blocked = (c, r) =>
-        clear && c * s < clear.x1 && (c + 1) * s > clear.x0 && r * s < clear.y1 && (r + 1) * s > clear.y0
+    const g = svg
+      .selectAll('g.key')
+      .data(keys)
+      .join('g')
+      .attr('class', 'key')
+      .attr('transform', (d) => `translate(${d.c * S},${d.r * S})`)
+      .on('pointerenter', function (_, d) {
+        if (!calm) press(this, d)
+      })
+    const inner = g.append('g').attr('transform', scaled(1))
+    inner
+      .append('rect')
+      .attr('x', GAP)
+      .attr('y', GAP)
+      .attr('width', S - GAP * 2)
+      .attr('height', S - GAP * 2)
+      .attr('rx', 14)
+      .style('fill', (d) => d.fill)
+    inner
+      .append('path')
+      .attr('fill-rule', 'evenodd')
+      .attr('d', (d) => shapes[d.kind](S))
+      .attr('transform', (d) => `rotate(${d.turn} ${S / 2} ${S / 2})`)
+      .style('fill', (d) => d.mark)
 
-      keys = []
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (!blocked(c, r)) keys.push({ c, r })
-      keys.forEach(roll)
-
-      svg.selectAll('*').interrupt().remove()
-      const g = svg
-        .selectAll('g.key')
-        .data(keys)
-        .join('g')
-        .attr('class', 'key')
-        .attr('transform', (d) => `translate(${d.c * s},${d.r * s})`)
-        .on('pointerenter', function (_, d) {
-          if (!calm) press(this, d)
-        })
-      const inner = g.append('g').attr('transform', scaled(s, 1))
+    if (!calm) {
       inner
-        .append('rect')
-        .attr('x', GAP)
-        .attr('y', GAP)
-        .attr('width', s - GAP * 2)
-        .attr('height', s - GAP * 2)
-        .attr('rx', s * 0.14)
-        .style('fill', (d) => d.fill)
-      inner
-        .append('path')
-        .attr('fill-rule', 'evenodd')
-        .attr('d', (d) => shapes[d.kind](s))
-        .attr('transform', (d) => `rotate(${d.turn} ${s / 2} ${s / 2})`)
-        .style('fill', (d) => d.mark)
-
-      if (first && !calm) {
-        inner
-          .attr('transform', scaled(s, 0))
-          .transition()
-          .delay((d) => (d.c + d.r) * 30)
-          .duration(500)
-          .ease(d3.easeBackOut)
-          .attr('transform', scaled(s, 1))
-      }
-      first = false
+        .attr('transform', scaled(0))
+        .transition()
+        .delay((d) => (d.c + d.r) * 30)
+        .duration(500)
+        .ease(d3.easeBackOut)
+        .attr('transform', scaled(1))
     }
 
-    const resize = new ResizeObserver(build)
-    resize.observe(host)
-    if (clearRef.current) resize.observe(clearRef.current)
     const tick = calm
       ? null
       : d3.interval(() => {
-          const nodes = svg.selectAll('g.key').nodes()
+          const nodes = g.nodes()
           const i = Math.floor(Math.random() * nodes.length)
-          if (nodes[i]) press(nodes[i], keys[i])
-        }, 1400)
+          press(nodes[i], keys[i])
+        }, 2000)
 
     return () => {
-      resize.disconnect()
       tick?.stop()
-      svg.selectAll('*').interrupt()
+      svg.selectAll('*').interrupt().remove()
     }
-  }, [clearRef])
+  }, [])
 
-  return <svg ref={ref} aria-hidden className="absolute inset-0 size-full" />
+  return (
+    <svg
+      ref={ref}
+      viewBox={`0 0 ${COLS * S} ${ROWS * S}`}
+      aria-hidden
+      className="-mx-[0.4%] block h-auto w-[100.8%]"
+    />
+  )
 }

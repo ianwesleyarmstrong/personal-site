@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { KeyGrid } from '@/components/KeyGrid'
 import { KeyIcon } from '@/components/KeyIcon'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -14,7 +14,6 @@ const NOW = roles.find((r) => r.current)
 
 export default function App() {
   const [active, setActive] = useState(null)
-  const titleRef = useRef(null)
   const { name, links } = profile
 
   return (
@@ -38,9 +37,9 @@ export default function App() {
           </nav>
         </header>
 
-        <section className="relative h-[22rem] overflow-hidden sm:h-[26rem]">
-          <KeyGrid clearRef={titleRef} />
-          <div ref={titleRef} className="absolute bottom-0 left-0 pt-6 pr-8 pb-2">
+        <section className="pt-4">
+          <KeyGrid />
+          <div className="mt-10">
             {NOW && (
               <p className="mb-3 flex items-center gap-2 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
                 <span className="size-2 rounded-full bg-rams-orange" />

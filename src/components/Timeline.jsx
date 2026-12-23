@@ -11,6 +11,7 @@ const AXIS = 28
 export function Timeline({ active, onActive }) {
   const ref = useRef(null)
   const [width, setWidth] = useState(0)
+  const drawn = useRef(false)
   const bodyHeight = companies.length * (ROW + GAP) - GAP
   const height = bodyHeight + AXIS
 
@@ -51,30 +52,42 @@ export function Timeline({ active, onActive }) {
       .on('pointerenter', (_, d) => onActive(d.id))
       .on('pointerleave', () => onActive(null))
 
-    blocks
+    // Grow in once on first draw; later resizes redraw in place without replaying the animation.
+    const intro = !drawn.current
+    drawn.current = true
+    const rects = blocks
       .select('rect')
+      .interrupt()
       .attr('x', blockX)
       .attr('y', (d) => y(d.company))
       .attr('height', bh)
       .attr('rx', 6)
       .style('fill', (d) => lookFor(d.company).fill)
-      .transition()
-      .delay((_, i) => (roles.length - 1 - i) * 140)
-      .duration(700)
-      .ease(d3.easeCubicOut)
-      .attr('width', blockWidth)
+    if (intro) {
+      rects
+        .transition()
+        .delay((_, i) => (roles.length - 1 - i) * 140)
+        .duration(700)
+        .ease(d3.easeCubicOut)
+        .attr('width', blockWidth)
+    } else rects.attr('width', blockWidth)
 
     const markSize = bh * 0.8
-    blocks
+    const marks = blocks
       .select('path')
+      .interrupt()
       .attr('fill-rule', 'evenodd')
       .attr('d', (d) => shapes[lookFor(d.company).shape](markSize))
       .attr('transform', (d) => `translate(${blockX(d) + bh * 0.1},${y(d.company) + bh * 0.1})`)
       .style('fill', (d) => lookFor(d.company).mark)
-      .transition()
-      .delay((_, i) => 400 + (roles.length - 1 - i) * 140)
-      .duration(400)
-      .attr('opacity', (d) => (blockWidth(d) > bh * 1.2 ? 1 : 0))
+    const markOpacity = (d) => (blockWidth(d) > bh * 1.2 ? 1 : 0)
+    if (intro) {
+      marks
+        .transition()
+        .delay((_, i) => 400 + (roles.length - 1 - i) * 140)
+        .duration(400)
+        .attr('opacity', markOpacity)
+    } else marks.attr('opacity', markOpacity)
 
     const years = x.ticks(d3.timeYear.every(1))
     svg
