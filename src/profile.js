@@ -8,8 +8,7 @@ export const profile = {
   interests: [
     { title: 'Infrastructure as code' },
     { title: 'Data quality' },
-    { title: 'NLP' },
-    { title: 'ML / RL' },
+    { title: 'ML research' },
     { title: 'Observability' },
   ],
   links: [
