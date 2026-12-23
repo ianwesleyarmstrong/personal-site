@@ -196,9 +196,10 @@
   }
 }
 
-/* Theme switch: one cross-fade between the two themes. */
+/* Theme switch: one cross-fade between the two themes. Linear, and as long as the plan rows
+   take to tick (set by ThemeToggle), so the two stay in step. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-duration: var(--theme-fade, 500ms);
+  animation-timing-function: linear;
 }

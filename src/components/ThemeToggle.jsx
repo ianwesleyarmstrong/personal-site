@@ -5,7 +5,7 @@ import { addSpan, endSpan, startTrace } from '@/lib/trace'
 import { cn } from '@/lib/utils'
 
 const TOKENS = ['background', 'foreground', 'card', 'muted', 'muted-foreground', 'border', 'block', 'signal', 'highlight', 'ring']
-const STEP_MS = 45 // per token during apply
+const STEP_MS = 50 // per token during apply; the cross-fade lasts tokens × this
 const HOLD_MS = 1800 // how long the result stays
 
 // Every token's value for one theme. Toggling the class and reading styles in one
@@ -93,38 +93,43 @@ export function ThemeToggle() {
       return
     }
 
-    // The plan rows tick through one by one, but the page changes once, at the end, with a
-    // cross-fade. Changing the live tokens one at a time showed broken half-light, half-dark
-    // states (light text on a light background) for half a second.
-    const quick = reducedMotion()
+    // The page changes once, in a cross-fade that lasts exactly as long as the plan rows take
+    // to tick, so the last row lands as the fade ends. (Changing the live tokens one at a time
+    // showed broken half-light, half-dark states.)
+    const quick = reducedMotion() || !document.startViewTransition
     const step = quick ? 0 : STEP_MS
+    const total = changes.length * step
     const started = performance.now()
     const applySpan = addSpan(trace, { name: 'apply' })
     const modify = addSpan(trace, { name: 'theme.tokens: modify', parent: applySpan })
     setRun((r) => ({ ...r, phase: 'apply' }))
-    changes.forEach((c, i) =>
-      later(() => {
-        const t = performance.now()
-        addSpan(trace, { name: `stage ${c.name}`, parent: modify, start: t, end: t + step })
-        setRun((r) => ({ ...r, applied: i + 1 }))
-      }, i * step),
-    )
-    later(() => {
+    // Rows tick on the fade's clock: they start when the fade's animation starts.
+    const tick = () =>
+      changes.forEach((c, i) =>
+        later(() => {
+          const t = performance.now()
+          addSpan(trace, { name: `set ${c.name}`, parent: modify, start: t - step, end: t })
+          setRun((r) => ({ ...r, applied: i + 1 }))
+        }, (i + 1) * step),
+      )
+
+    const finish = () => {
       endSpan(trace, modify)
-      const swap = addSpan(trace, { name: 'swap theme', parent: applySpan })
-      const finish = () => {
-        endSpan(trace, swap)
-        endSpan(trace, applySpan)
-        setRun((r) => r && { ...r, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) })
-        later(() => setRun(null), HOLD_MS)
-      }
-      // flushSync so the switch's own label and knob change inside the same transition.
-      const change = () => flushSync(() => commit(next))
-      if (quick || !document.startViewTransition) {
-        change()
-        finish()
-      } else document.startViewTransition(change).finished.finally(finish)
-    }, changes.length * step + 20)
+      endSpan(trace, applySpan)
+      setRun((r) => r && { ...r, applied: changes.length, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) })
+      later(() => setRun(null), HOLD_MS)
+    }
+    // flushSync so the switch's own label and knob change inside the same transition.
+    const change = () => flushSync(() => commit(next))
+    if (quick) {
+      change()
+      finish()
+      return
+    }
+    document.documentElement.style.setProperty('--theme-fade', `${total}ms`)
+    const transition = document.startViewTransition(change)
+    transition.ready.then(tick, tick)
+    transition.finished.finally(finish)
   }
 
   return (
