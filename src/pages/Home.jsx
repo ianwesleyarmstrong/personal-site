@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MarkovChain } from '@/components/MarkovChain'
 import { Timeline } from '@/components/Timeline'
 import { roles } from '@/lib/career'
 import { profile } from '@/profile.js'
@@ -12,42 +13,39 @@ export function Home() {
   }, [])
 
   return (
-    <>
-      <section className="pt-10 pb-12 sm:pt-14">
-        <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-7xl">{profile.name}</h1>
+    <div className="page">
+      <section className="grid grid-cols-[1fr_min(32%,100%-12rem)] md:grid-cols-[1fr_16rem] items-center gap-y-4 pb-8 sm:pb-12">
+        <h1 className="title md:text-display">{profile.name}</h1>
+        <div className="col-start-2 row-start-1 sm:row-span-2">
+          <MarkovChain />
+        </div>
         {NOW && (
-          <p className="mt-6 flex items-center gap-3 text-muted-foreground">
-            <span className="size-2 bg-signal" />
+          <p className="subtitle col-span-full mt-0 self-start sm:col-span-1">
             {NOW.title}, {NOW.company}
           </p>
         )}
       </section>
 
-      <section className="border-t pt-10 pb-20">
-        <h2 className="mb-8 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">Experience</h2>
-
+      <section className="datum">
+        <h2 className="section-label">Experience</h2>
         <Timeline active={active} onActive={setActive} />
 
-        <ul className="mt-12 border-t">
+        <ul className="datum mt-8 divide-y">
           {roles.map((role) => (
             <li
               key={role.id}
               onPointerEnter={() => setActive(role.id)}
               onPointerLeave={() => setActive(null)}
               data-active={active === role.id}
-              className="-mx-3 grid grid-cols-1 gap-x-6 gap-y-0.5 border-b px-3 py-4 transition-colors data-[active=true]:bg-muted sm:grid-cols-[11rem_1fr]"
+              className="entry data-[active=true]:bg-muted md:grid-cols-[12rem_1fr_auto]"
             >
-              <span className="font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase sm:pt-1">
-                {role.start} — {role.end}
-              </span>
-              <span>
-                <span className="font-medium">{role.title}</span>
-                <span className="text-muted-foreground"> · {role.company}</span>
-              </span>
+              <span className="label text-muted-foreground">{role.start} — {role.end}</span>
+              <span className="font-medium">{role.title}</span>
+              <span className="text-muted-foreground">{role.company}</span>
             </li>
           ))}
         </ul>
       </section>
-    </>
+    </div>
   )
 }

@@ -17,7 +17,7 @@ function storedWidth() {
 }
 
 // The trace panel, docked full height to the left edge. Its top row lines up with the site
-// header. By default it fills the margin on xl screens and is a drawer below that. Drag its
+// header. It has a reserved column on xl screens and is a drawer below that. Drag its
 // right edge (or use the arrow keys on it) to resize; double-click the edge to reset.
 export function TraceDock({ open, onOpen, onClose }) {
   const [width, setWidth] = useState(storedWidth) // null: fit the margin
@@ -35,6 +35,7 @@ export function TraceDock({ open, onOpen, onClose }) {
     if (e.button !== 0) return
     e.preventDefault()
     const handle = e.currentTarget
+    handle.focus()
     handle.setPointerCapture(e.pointerId)
     const move = (ev) => setWidth(clamp(ev.clientX))
     const up = (ev) => {
@@ -62,8 +63,8 @@ export function TraceDock({ open, onOpen, onClose }) {
   // Collapsed: a thin full-height rail. Its top row lines up with the site header.
   if (!open)
     return (
-      <aside aria-label="Traces" className="fixed inset-y-0 left-0 z-30 flex w-10 flex-col border-r bg-background">
-        <div className="box-content flex h-14 shrink-0 items-center justify-center border-b">
+      <aside aria-label="Traces" className="fixed inset-y-0 left-0 z-30 flex w-rail flex-col border-r bg-background">
+        <div className="toolbar box-content justify-center border-b">
           <button
             type="button"
             onClick={onOpen}
@@ -71,7 +72,7 @@ export function TraceDock({ open, onOpen, onClose }) {
             aria-expanded={false}
             aria-controls="traces-drawer"
             title="Show traces (Ctrl+B)"
-            className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+            className="key frame w-control px-0 text-muted-foreground hover:text-foreground"
           >
             ›
           </button>
@@ -81,9 +82,9 @@ export function TraceDock({ open, onOpen, onClose }) {
           onClick={onOpen}
           tabIndex={-1}
           aria-hidden
-          className="group flex flex-1 items-start justify-center pt-6 hover:bg-muted"
+          className="group flex flex-1 items-start justify-center pt-4 hover:bg-muted"
         >
-          <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase [writing-mode:vertical-rl] group-hover:text-foreground">
+          <span className="label text-muted-foreground [writing-mode:vertical-rl] group-hover:text-foreground">
             Traces
           </span>
         </button>
@@ -95,25 +96,24 @@ export function TraceDock({ open, onOpen, onClose }) {
       id="traces-drawer"
       aria-label="Traces"
       className={cn(
-        'fixed inset-y-0 left-0 z-30 flex flex-col border-r bg-background text-muted-foreground',
-        width == null && 'w-[min(28rem,100vw)] xl:w-[calc((100vw-48rem)/2)] xl:max-w-[28rem]',
+        'fixed inset-y-0 left-0 z-30 flex max-w-full flex-col border-r bg-background text-muted-foreground',
+        width == null && 'w-full sm:w-dock',
       )}
       style={width == null ? undefined : { width }}
     >
-      {/* Same height as the site header (h-14 plus its 1px rule), so the rules line up. */}
-      <div className="box-content flex h-14 shrink-0 items-center justify-between border-b px-5">
-        <span className="font-mono text-[10px] tracking-[0.14em] text-foreground uppercase">Traces</span>
+      <div className="toolbar box-content border-b px-4">
+        <span className="label text-foreground">Traces</span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Hide traces"
           title="Hide traces (Ctrl+B)"
-          className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] transition-colors hover:border-foreground hover:text-foreground"
+          className="key frame w-control px-0 hover:text-foreground"
         >
           ‹
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <TraceView />
       </div>
       <div
@@ -125,7 +125,7 @@ export function TraceDock({ open, onOpen, onClose }) {
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         onDoubleClick={() => save(null)}
-        className="absolute inset-y-0 -right-1.5 w-3 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:transition-colors hover:after:bg-foreground focus-visible:after:bg-ring active:after:bg-foreground"
+        className="absolute inset-y-0 -right-1 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:transition-colors hover:after:bg-foreground focus-visible:after:bg-ring active:after:bg-foreground"
       />
     </aside>
   )

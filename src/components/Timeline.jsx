@@ -10,8 +10,8 @@ import { addSpan, currentTrace, endSpan, startTrace } from '@/lib/trace'
 
 const ROW = 32
 const GAP = 8
-const TOP = 22 // room for the labels above the chart
-const AXIS = 30
+const TOP = 32 // room for the labels above the chart
+const AXIS = 32
 const EPISODES = 360
 const BATCH = 40 // episodes per trace span
 // Most recent company on the top row.
@@ -64,6 +64,17 @@ export function Timeline({ active, onActive }) {
       .attr('y2', base)
       .attr('class', 'stroke-border')
 
+    svg
+      .select('.guides')
+      .selectAll('line')
+      .data(rows)
+      .join('line')
+      .attr('x2', width)
+      .attr('y1', (d) => y(d) + bh / 2)
+      .attr('y2', (d) => y(d) + bh / 2)
+      .attr('stroke-dasharray', '4 4')
+      .attr('class', 'stroke-border')
+
     const blocks = svg
       .select('.blocks')
       .selectAll('g')
@@ -103,7 +114,7 @@ export function Timeline({ active, onActive }) {
       .data([0])
       .join('path')
       .attr('d', `M0,${base + 0.5}H${width}`)
-      .attr('class', 'stroke-foreground/40')
+      .attr('class', 'stroke-muted-foreground')
     axis
       .selectAll('line')
       .data(months)
@@ -111,15 +122,15 @@ export function Timeline({ active, onActive }) {
       .attr('x1', (d) => Math.round(x(d)) + 0.5)
       .attr('x2', (d) => Math.round(x(d)) + 0.5)
       .attr('y1', base)
-      .attr('y2', (d) => base + (d.getMonth() === 0 ? 9 : 4))
-      .attr('class', (d) => (d.getMonth() === 0 ? 'stroke-foreground/60' : 'stroke-foreground/25'))
+      .attr('y2', (d) => base + (d.getMonth() === 0 ? 8 : 4))
+      .attr('class', (d) => (d.getMonth() === 0 ? 'stroke-muted-foreground' : 'stroke-border'))
     axis
       .selectAll('text')
       .data(years)
       .join('text')
-      .attr('x', (d) => x(d) + 4)
-      .attr('y', base + 21)
-      .attr('class', 'fill-muted-foreground font-mono text-[10px] tracking-[0.06em]')
+      .attr('x', (d) => Math.min(x(d) + 4, width - 32))
+      .attr('y', base + 24)
+      .attr('class', 'fill-muted-foreground label')
       .text(d3.timeFormat('%Y'))
 
     // NOW needle at the right edge of the scale.
@@ -131,16 +142,16 @@ export function Timeline({ active, onActive }) {
       .attr('x1', width - 0.5)
       .attr('x2', width - 0.5)
       .attr('y1', -TOP + 4)
-      .attr('y2', base + 9)
+      .attr('y2', base + 8)
       .style('stroke', 'var(--signal)')
     now
       .selectAll('text')
       .data([0])
       .join('text')
-      .attr('x', width - 6)
+      .attr('x', width - 8)
       .attr('y', -TOP + 12)
       .attr('text-anchor', 'end')
-      .attr('class', 'fill-foreground font-mono text-[10px] tracking-[0.14em]')
+      .attr('class', 'fill-signal label')
       .text('NOW')
 
     addSpan(currentTrace(), { name: 'timeline.draw', service: 'timeline', start: t0, end: performance.now() })
@@ -178,10 +189,10 @@ export function Timeline({ active, onActive }) {
       .append('text')
       .attr('x', 0)
       .attr('y', -TOP + 12)
-      .attr('class', 'fill-muted-foreground font-mono text-[10px] tracking-[0.14em]')
+      .attr('class', 'fill-muted-foreground font-mono text-detail')
     const trails = layer.append('g')
     const best = layer.append('path').attr('class', 'fill-none').style('stroke', 'var(--foreground)')
-    const agent = layer.append('rect').attr('width', 8).attr('height', 8).style('fill', 'var(--foreground)')
+    const agent = layer.append('rect').attr('class', 'stroke-background').attr('width', 8).attr('height', 8).style('fill', 'var(--foreground)')
     const moveAgent = ([r, c]) => agent.attr('x', cx(c) - 4).attr('y', cy(r) - 4)
 
     function train(traceName, change) {
@@ -257,7 +268,8 @@ export function Timeline({ active, onActive }) {
           .style('stroke', 'var(--foreground)')
           .style('opacity', (_, i) => 0.06 + (i / paths.length) * 0.3)
         moveAgent(latest.path.at(-1))
-        label.text(`EP ${ep} · ε ${epsilon(ep).toFixed(2)} · RETURN ${latest.ret.toFixed(2)}`)
+        const separator = width < 280 ? '·' : ' · '
+        label.text([`EP ${ep}`, `ε ${epsilon(ep).toFixed(2)}`, `RETURN ${latest.ret.toFixed(2)}`].join(separator))
         if (ep >= EPISODES) finish()
       }, 90)
     }
@@ -287,6 +299,7 @@ export function Timeline({ active, onActive }) {
       <svg width={width} height={height} className="block overflow-visible" role="img" aria-label="Career timeline">
         <g transform={`translate(0,${TOP})`}>
           <g className="grid" />
+          <g className="guides" />
           <g className="blocks" />
           <g className="axis" />
           <g className="overlay pointer-events-none" />

@@ -22,11 +22,11 @@ export function TabKeys({ tabs }) {
   }, [activeTo])
 
   return (
-    <nav className="relative flex h-8 border border-foreground/25">
+    <nav className="relative flex text-muted-foreground">
       {block && (
         <span
           aria-hidden
-          className="absolute inset-y-0 bg-foreground transition-[left,width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+          className="absolute inset-y-0 bg-signal transition-[left,width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
           style={{ left: block.left, width: block.width }}
         />
       )}
@@ -40,12 +40,13 @@ export function TabKeys({ tabs }) {
           }}
           className={({ isActive }) =>
             cn(
-              'relative flex items-center px-2.5 text-[13px] sm:px-3 transition-colors duration-200',
-              i > 0 && 'border-l border-foreground/25',
-              isActive ? 'text-background' : 'text-muted-foreground hover:text-foreground',
+              'key relative border border-muted-foreground duration-200',
+              i > 0 && 'border-l-0',
+              isActive ? 'text-background' : 'hover:text-foreground',
             )
           }
         >
+          <span aria-hidden className="hidden sm:inline">{String(i + 1).padStart(2, '0')}</span>
           {tab.label}
         </NavLink>
       ))}
