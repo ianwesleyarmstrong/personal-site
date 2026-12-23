@@ -41,7 +41,7 @@ export default function App() {
           <div className="mt-10">
             {NOW && (
               <p className="mb-3 flex items-center gap-2 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                <span className="size-2 rounded-full bg-burgundy" />
+                <span className="size-2 rounded-full bg-flower-red" />
                 {NOW.title} · {NOW.company}
               </p>
             )}

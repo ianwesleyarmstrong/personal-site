@@ -1,38 +1,72 @@
-// Square patterns from repp ties and bandanas, drawn on a 100-unit tile.
-// Marks may run past the tile edge; callers clip them to the square.
-const circle = (cx, cy, r) => `M${cx - r},${cy}a${r},${r} 0 1 0 ${r * 2},0a${r},${r} 0 1 0 ${-r * 2},0Z`
-
-// A bar of length l and width w, centred on (cx, cy), along the "/" diagonal like a repp stripe.
-const stripe = (cx, cy, l, w) => {
-  const a = -Math.PI / 4
-  const [c, s] = [Math.cos(a), Math.sin(a)]
-  const pts = [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]]
-  return 'M' + pts.map(([x, y]) => `${cx + x * c - y * s},${cy + x * s + y * c}`).join('L') + 'Z'
-}
-
-const ring = (n, r, dot, phase = 0) =>
-  Array.from({ length: n }, (_, i) => {
-    const a = phase + (i * 2 * Math.PI) / n
-    return circle(50 + r * Math.cos(a), 50 + r * Math.sin(a), dot)
-  }).join('')
-
-const unit = {
-  blank: '',
-  repp: stripe(50, 50, 160, 9) + stripe(28, 28, 160, 9) + stripe(72, 72, 160, 9),
-  reppWide: stripe(42, 42, 160, 18) + stripe(64, 64, 160, 5),
-  reppPair: stripe(36, 36, 160, 5) + stripe(46, 46, 160, 5) + stripe(76, 76, 160, 12),
-  paisley:
-    'M60,16C42,30 24,44 26,64C28,82 52,88 65,77C78,66 73,47 60,45C51,44 49,34 60,16Z' +
-    circle(49, 65, 9) +
-    circle(49, 65, 3.5),
-  medallion: circle(50, 50, 9) + ring(8, 22, 5.5) + ring(16, 36, 2.4, Math.PI / 16),
-  bandana: ring(20, 38, 2.6) + circle(50, 50, 4) + ring(4, 10, 4, Math.PI / 4),
-  fan: circle(0, 0, 46) + circle(0, 0, 36) + circle(0, 0, 26) + circle(0, 0, 16),
-  // Blazer button: a disc with a rim and four thread holes.
-  button: circle(50, 50, 24) + circle(50, 50, 19) + circle(50, 50, 16.5) + circle(44, 44, 3) + circle(56, 44, 3) + circle(44, 56, 3) + circle(56, 56, 3),
-}
-
-// Paths are in TILE units; scale them with an SVG transform, never by rewriting numbers (arc flags must stay 0/1).
+// Square motifs from ties, bandanas and jacket hardware, drawn on a 100-unit tile.
+// Each motif is a list of layers; a layer's fill is a fixed colour or 'mark' (chosen from the tile's ground).
+// Paths may run past the tile edge; callers clip them to the square.
 export const TILE = 100
 export const TILE_RADIUS = 10
-export const shapes = unit
+
+const circle = (cx, cy, r) => `M${cx - r},${cy}a${r},${r} 0 1 0 ${r * 2},0a${r},${r} 0 1 0 ${-r * 2},0Z`
+
+const rotate = (pts, cx, cy, deg) => {
+  const a = (deg * Math.PI) / 180
+  const [c, s] = [Math.cos(a), Math.sin(a)]
+  return pts.map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c])
+}
+
+// A bar along the "/" diagonal, like a repp stripe.
+const stripe = (cx, cy, l, w) =>
+  'M' + rotate([[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]], cx, cy, -45).map((p) => p.join(',')).join('L') + 'Z'
+
+// A pointed leaf of length l and width w.
+const leaf = (cx, cy, l, w, deg) => {
+  const [a, b, c1, c2] = rotate([[-l / 2, 0], [l / 2, 0], [0, -w], [0, w]], cx, cy, deg)
+  return `M${a}Q${c1} ${b}Q${c2} ${a}Z`
+}
+
+// Five round petals; the centre is a separate layer so it can take another colour.
+const petals = (cx, cy, r) =>
+  Array.from({ length: 5 }, (_, i) => {
+    const t = -Math.PI / 2 + (i * 2 * Math.PI) / 5
+    return circle(cx + r * Math.cos(t), cy + r * Math.sin(t), r * 0.75)
+  }).join('')
+
+const dots = (pts, r) => pts.map(([x, y]) => circle(x, y, r)).join('')
+
+const RED = 'var(--flower-red)'
+const GOLD = 'var(--marigold)'
+const SKY = 'var(--sky)'
+const LEAF = 'var(--leaf)'
+const ECRU = 'var(--ecru)'
+
+export const motifs = {
+  repp: [{ d: stripe(50, 50, 160, 9) + stripe(28, 28, 160, 9) + stripe(72, 72, 160, 9), fill: 'mark' }],
+
+  // Bandana prints: small flowers, leaves and ecru dots on a dark ground.
+  bloom: [
+    { d: leaf(30, 30, 26, 7, 45) + leaf(70, 70, 26, 7, 45) + leaf(70, 30, 22, 6, -45) + leaf(30, 70, 22, 6, -45), fill: LEAF },
+    { d: petals(50, 50, 9), fill: RED },
+    { d: circle(50, 50, 4.5), fill: GOLD },
+    { d: dots([[16, 50], [84, 50], [50, 16], [50, 84]], 2.6), fill: ECRU },
+  ],
+  sprig: [
+    { d: leaf(50, 50, 70, 2.2, -45) + leaf(40, 46, 18, 5, -95) + leaf(60, 54, 18, 5, 5) + leaf(50, 32, 14, 4.5, -10), fill: LEAF },
+    { d: petals(30, 70, 7.5), fill: SKY },
+    { d: petals(70, 30, 7.5), fill: GOLD },
+    { d: circle(30, 70, 3.5) + circle(70, 30, 3.5), fill: RED },
+    { d: dots([[22, 26], [78, 74], [84, 46]], 2.4), fill: ECRU },
+  ],
+  border: [
+    {
+      d: dots(
+        Array.from({ length: 8 }, (_, i) => 15 + i * 10).flatMap((v) => [[v, 15], [v, 85], [15, v], [85, v]]),
+        2.2,
+      ),
+      fill: ECRU,
+    },
+    { d: leaf(50, 36, 16, 5, 90) + leaf(50, 64, 16, 5, 90) + leaf(36, 50, 16, 5, 0) + leaf(64, 50, 16, 5, 0), fill: LEAF },
+    { d: petals(50, 50, 6.5), fill: RED },
+    { d: circle(50, 50, 3), fill: ECRU },
+  ],
+
+  // Jacket snap: a domed disc with a rim.
+  snap: [{ d: circle(50, 50, 20) + circle(50, 50, 16) + circle(50, 50, 11) + circle(45, 45, 3.5), fill: 'mark' }],
+}
