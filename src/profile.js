@@ -5,12 +5,12 @@ export const profile = {
   location: 'New York City',
   role: 'Software engineer',
   interests: [
-    { title: 'Observability', body: 'Understanding agents and systems.' },
-    { title: 'Infrastructure as code', body: 'Kubernetes, and how it enables distributed systems.' },
-    { title: 'Data quality', body: 'Schemas, and how good-quality data feeds into other systems.' },
+    { title: 'Observability', body: 'Knowing what agents and systems are doing, and why.' },
+    { title: 'Infrastructure as code', body: 'Kubernetes as the base for running distributed systems.' },
+    { title: 'Data quality', body: 'Clear schemas, so data holds up as other systems build on it.' },
     {
       title: 'ML / RL',
-      body: 'RL environments and NLP. Building systems and platforms for data-driven decisions at scale, and RL environment quality.',
+      body: 'RL environments and NLP. Platforms for data-driven decisions at scale, and high-quality RL environments.',
     },
   ],
   links: [
