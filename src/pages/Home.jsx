@@ -21,9 +21,6 @@ export function Home() {
             {NOW.title}, {NOW.company}
           </p>
         )}
-        <p className="mt-2 pl-5 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-          {profile.location}
-        </p>
       </section>
 
       <section className="border-t pt-10 pb-20">
