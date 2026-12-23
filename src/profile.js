@@ -37,7 +37,7 @@ export const profile = {
   jobs: [
     {
       company: 'Stealth',
-      roles: [{ title: 'Member of Technical Staff', start: 'Nov 2026', end: 'Present' }],
+      roles: [{ title: 'Founding Engineer / Member of Technical Staff', start: 'Nov 2026', end: 'Present' }],
     },
     {
       company: 'DoorDash',

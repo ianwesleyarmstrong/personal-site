@@ -14,7 +14,7 @@ export function Home() {
   return (
     <div className="page">
       <section className="flex flex-col gap-4 pb-8 sm:pb-12">
-        <h1 className="title font-display [font-stretch:105%] md:text-display">{profile.name}</h1>
+        <h1 className="title">Work</h1>
         {NOW && (
           <p className="subtitle mt-0">
             {NOW.title}, {NOW.company}

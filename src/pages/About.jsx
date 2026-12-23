@@ -8,7 +8,7 @@ export function About() {
 
   return (
     <section className="page">
-      <h1 className="title">About</h1>
+      <h1 className="title font-display [font-stretch:105%] md:text-display">{profile.name}</h1>
       <p className="subtitle">
         {profile.location}
       </p>
