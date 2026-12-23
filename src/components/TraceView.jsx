@@ -64,7 +64,7 @@ export function TraceView() {
       {/* Trace list, newest first */}
       <div>
         <div className="mb-1.5 flex justify-between tracking-[0.14em] uppercase">
-          <span>Traces · {traces.length}</span>
+          <span>Recent · {traces.length}</span>
           <button
             type="button"
             onClick={() => setSelected(null)}

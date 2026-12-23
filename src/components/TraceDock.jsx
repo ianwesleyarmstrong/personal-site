@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TraceView } from '@/components/TraceView'
 import { cn } from '@/lib/utils'
 
@@ -16,10 +16,10 @@ function storedWidth() {
   }
 }
 
-// The trace panel, docked to the left edge. On xl screens it always shows in the margin;
-// below that it opens as a drawer. Drag its right edge (or use the arrow keys on it) to
-// resize; double-click the edge to reset.
-export function TraceDock({ open }) {
+// The trace panel, docked full height to the left edge. Its top row lines up with the site
+// header. By default it fills the margin on xl screens and is a drawer below that. Drag its
+// right edge (or use the arrow keys on it) to resize; double-click the edge to reset.
+export function TraceDock({ open, onClose }) {
   const [width, setWidth] = useState(storedWidth) // null: fit the margin
   const save = (w) => {
     setWidth(w)
@@ -52,18 +52,38 @@ export function TraceDock({ open }) {
     save(clamp((width ?? e.currentTarget.parentElement.offsetWidth) + step))
   }
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && window.innerWidth < 1280 && onClose()
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  if (!open) return null
   return (
     <aside
       id="traces-drawer"
       aria-label="Traces"
       className={cn(
-        'fixed top-14 bottom-0 left-0 z-20 border-r bg-background text-muted-foreground',
+        'fixed inset-y-0 left-0 z-30 flex flex-col border-r bg-background text-muted-foreground',
         width == null && 'w-[min(28rem,100vw)] xl:w-[calc((100vw-48rem)/2)] xl:max-w-[28rem]',
-        open ? 'block' : 'hidden xl:block',
       )}
       style={width == null ? undefined : { width }}
     >
-      <div className="h-full overflow-y-auto px-5 py-6">
+      {/* Same height as the site header (h-14 plus its 1px rule), so the rules line up. */}
+      <div className="box-content flex h-14 shrink-0 items-center justify-between border-b px-5">
+        <span className="font-mono text-[10px] tracking-[0.14em] text-foreground uppercase">Traces</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Hide traces"
+          title="Hide traces"
+          className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] transition-colors hover:border-foreground hover:text-foreground"
+        >
+          ‹
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
         <TraceView />
       </div>
       <div
