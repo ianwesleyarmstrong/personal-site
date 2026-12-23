@@ -5,16 +5,10 @@ export const profile = {
   location: 'New York City',
   role: 'Software engineer',
   interests: [
-    {
-      title: 'RL environments and evals',
-      body: 'Building the environments agents learn in, and the evals that tell you whether they actually got better.',
-    },
-    { title: 'ML systems', body: 'Observability over ML systems.' },
-    {
-      title: 'Infrastructure as code',
-      body: 'Kubernetes, GitOps and observability, and where they meet good agentic systems.',
-    },
-    { title: 'Data engineering', body: 'Good data engineers make good AI engineers.' },
+    { title: 'RL environments and evals', body: 'Building RL environments and evals for agents.' },
+    { title: 'ML systems', body: 'Observability for ML systems.' },
+    { title: 'Infrastructure as code', body: 'Kubernetes, GitOps and observability, applied to agentic systems.' },
+    { title: 'Data engineering', body: 'Data engineering as the foundation for AI engineering.' },
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
