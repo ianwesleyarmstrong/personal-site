@@ -11,6 +11,22 @@ export const profile = {
     { title: 'AI Research', body: 'RL environments, and the data feedback loops that improve them.' },
     { title: 'Observability', body: 'More moving parts, more ways to fail. Seeing inside infrastructure and agents shows why.' },
   ],
+  education: [
+    {
+      school: 'Kansas State University',
+      detail: 'B.S. Computer Science, minor in Statistics and Mathematics',
+      years: '2017 — 2021',
+    },
+    { school: 'Czech Technical University in Prague', detail: 'Exchange term, Information Technology', years: '2019' },
+  ],
+  // How this site is built. Plain facts, one line each.
+  colophon: [
+    { title: 'Build', body: 'React, Vite, Tailwind and d3. Static, on GitHub Pages.' },
+    { title: 'Type', body: 'Archivo for the name, Inter Tight for text, JetBrains Mono for labels.' },
+    { title: 'Timeline', body: 'A Q-learning agent learns a path through the roles on each visit. Click a role to take it out.' },
+    { title: 'Traces', body: 'Each action on the page is recorded as a trace in the side panel. Ctrl+B opens it.' },
+    { title: 'Theme', body: 'The theme switch shows a plan of the colour changes and waits for a yes.' },
+  ],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },

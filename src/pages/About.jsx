@@ -23,6 +23,27 @@ export function About() {
         ))}
       </ul>
 
+      <h2 className="section-label datum mt-8">Education</h2>
+      <ul className="border-t">
+        {profile.education.map((e) => (
+          <li key={e.school} className="entry border-b sm:grid-cols-[12rem_1fr_auto]">
+            <span className="font-medium">{e.school}</span>
+            <span className="text-muted-foreground">{e.detail}</span>
+            <span className="label font-normal text-muted-foreground sm:text-right">{e.years}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="section-label datum mt-8">Colophon</h2>
+      <ul className="border-t">
+        {profile.colophon.map((c) => (
+          <li key={c.title} className="entry border-b sm:grid-cols-[12rem_1fr]">
+            <span className="font-medium">{c.title}</span>
+            <span className="text-muted-foreground">{c.body}</span>
+          </li>
+        ))}
+      </ul>
+
       <h2 className="section-label datum mt-8">Elsewhere</h2>
       <ul className="border-t">
         {profile.links.map((link) => (
