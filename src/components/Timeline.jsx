@@ -89,16 +89,6 @@ export function Timeline({ active, onActive }) {
       .delay((_, i) => (roles.length - i) * 110)
       .ease(d3.easeCubicOut)
       .attr('width', (d) => Math.max(BAR, x(d.to) - x(d.from) - 3))
-
-    svg
-      .select('.now')
-      .selectAll('circle')
-      .data(roles.filter((d) => d.current))
-      .join('circle')
-      .attr('cx', (d) => x(d.to) - 2)
-      .attr('cy', (d) => barY(d) + BAR / 2)
-      .attr('r', BAR / 2)
-      .attr('class', 'fill-brand animate-ping [transform-box:fill-box] origin-center')
   }, [width, onActive])
 
   useEffect(() => {
@@ -113,7 +103,6 @@ export function Timeline({ active, onActive }) {
         <g className="grid" />
         <g className="labels" />
         <g className="bars" />
-        <g className="now pointer-events-none" />
         <g className="axis" />
       </svg>
     </div>

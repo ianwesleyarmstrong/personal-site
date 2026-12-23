@@ -43,10 +43,7 @@ export default function App() {
           <div className="relative">
             {NOW && (
               <Badge variant="outline" className="mb-5 gap-2 bg-background/70 font-mono backdrop-blur">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-brand" />
-                </span>
+                <span className="size-2 rounded-full bg-brand" />
                 {NOW.title} · {NOW.company}
               </Badge>
             )}
