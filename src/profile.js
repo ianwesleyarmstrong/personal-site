@@ -10,6 +10,7 @@ export const profile = {
   ],
   stack: [
     { area: 'Languages', tools: 'Python, Go, TypeScript (React), SQL' },
+    { area: 'Systems', tools: 'Bazel, gRPC, Kata Containers (sandboxing)' },
     { area: 'Infrastructure', tools: 'Kubernetes, OpenTofu / Terraform, Argo CD, AWS' },
     { area: 'Data', tools: 'Postgres, ClickHouse, Iceberg' },
     { area: 'Observability', tools: 'Prometheus, Grafana, OpenTelemetry, Loki, Tempo' },
