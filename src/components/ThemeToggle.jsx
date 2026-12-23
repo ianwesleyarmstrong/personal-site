@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { reducedMotion } from '@/lib/motion'
 import { addSpan, endSpan, startTrace } from '@/lib/trace'
 import { cn } from '@/lib/utils'
@@ -7,6 +8,7 @@ import { cn } from '@/lib/utils'
 const TOKENS = ['background', 'foreground', 'card', 'muted', 'muted-foreground', 'border', 'block', 'signal', 'highlight', 'ring']
 const STEP_MS = 50 // per token during apply; the cross-fade lasts tokens × this
 const HOLD_MS = 1800 // how long the result stays
+const FADE_MS = 400 // close fade duration after hold
 
 // Every token's value for one theme. Toggling the class and reading styles in one
 // synchronous block never paints, so the page does not flash.
@@ -34,6 +36,14 @@ export function ThemeToggle() {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
+  const scheduleClose = () => {
+    if (reducedMotion()) {
+      later(() => setRun(null), HOLD_MS)
+      return
+    }
+    later(() => setRun((r) => r && { ...r, closing: true }), HOLD_MS)
+    later(() => setRun(null), HOLD_MS + FADE_MS)
+  }
 
   // While the plan waits: Enter approves, Escape or a click outside cancels.
   const waiting = run?.phase === 'plan'
@@ -89,7 +99,7 @@ export function ThemeToggle() {
     endSpan(trace, wait, performance.now(), yes ? 'approve · yes' : 'approve · no')
     if (!yes) {
       setRun((r) => ({ ...r, phase: 'cancelled' }))
-      later(() => setRun(null), HOLD_MS)
+      scheduleClose()
       return
     }
 
@@ -117,7 +127,7 @@ export function ThemeToggle() {
       endSpan(trace, modify)
       endSpan(trace, applySpan)
       setRun((r) => r && { ...r, applied: changes.length, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) })
-      later(() => setRun(null), HOLD_MS)
+      scheduleClose()
     }
     // flushSync so the switch's own label and knob change inside the same transition.
     const change = () => flushSync(() => commit(next))
@@ -160,11 +170,20 @@ export function ThemeToggle() {
       </button>
 
       {run && (
-        <pre
-          role="status"
-          aria-live="polite"
-          className="absolute top-full right-0 mt-4 max-h-[calc(100dvh-5rem)] w-[30rem] max-w-[calc(100vw-var(--spacing-rail)-2*var(--gutter))] overflow-y-auto border border-muted-foreground bg-card p-4 font-mono text-detail whitespace-pre-wrap text-muted-foreground wrap-anywhere"
+        <div
+          className={cn(
+            'absolute top-full right-0 mt-4 w-[30rem] max-w-[calc(100vw-var(--spacing-rail)-2*var(--gutter))] border border-muted-foreground bg-card transition-[opacity,transform] ease-out',
+            run.closing
+              ? 'pointer-events-none -translate-y-1 opacity-0 duration-400'
+              : 'duration-150 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1',
+          )}
         >
+          <ScrollArea viewportClassName="max-h-[calc(100dvh-5rem)]">
+            <pre
+              role="status"
+              aria-live="polite"
+              className="p-4 pr-5 font-mono text-detail whitespace-pre-wrap text-muted-foreground wrap-anywhere"
+            >
           <span className="text-foreground">$ tofu apply</span>
           {'\n\n'}
           OpenTofu will perform the following actions:{'\n\n'}
@@ -226,7 +245,9 @@ export function ThemeToggle() {
               )}
             </>
           )}
-        </pre>
+            </pre>
+          </ScrollArea>
+        </div>
       )}
     </div>
   )

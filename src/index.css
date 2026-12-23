@@ -50,14 +50,15 @@
 }
 
 :root {
+  color-scheme: light;
   --inset: calc(3 * var(--spacing));
   --gutter: calc(4 * var(--spacing));
-  --background: #f2f2ef;
-  --foreground: #15181d;
-  --card: #fafaf8;
-  --muted: #e5e7e8;
-  --muted-foreground: #515966;
-  --border: #c1c6cc;
+  --background: #f5f0e6;
+  --foreground: #191815;
+  --card: #faf7f0;
+  --muted: #ebe5d9;
+  --muted-foreground: #57534e;
+  --border: #cfc7b8;
   --block: #c7d0db;
   --signal: #1d3967;
   --highlight: #c7d7ef;
@@ -66,6 +67,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0a101e;
   --foreground: #e9ebef;
   --card: #10192a;
@@ -92,6 +94,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-color: var(--border) var(--background);
+    scrollbar-width: thin;
+  }
   * {
     @apply border-border;
   }

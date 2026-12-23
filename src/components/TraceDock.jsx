@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TraceView } from '@/components/TraceView'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 
 const KEY = 'traces-width'
@@ -124,9 +125,9 @@ export function TraceDock({ open, onOpen, onClose }) {
         <span className="label text-foreground">Traces</span>
         <kbd className="label ml-auto mr-4 font-normal text-muted-foreground" title="Ctrl+B">^B</kbd>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <ScrollArea className="min-h-0 flex-1" contentClassName="p-4 pr-5">
         <TraceView />
-      </div>
+      </ScrollArea>
       <div
         role="separator"
         aria-orientation="vertical"
