@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react'
+import { timeFormat } from 'd3'
 import { Timeline } from '@/components/Timeline'
 import { roles } from '@/lib/career'
+import { MODES, useFx } from '@/lib/fx'
 import { profile } from '@/profile.js'
 
 const NOW = roles.find((r) => r.current)
+const monthLabel = timeFormat('%b %Y')
+// The role held on a date: the latest one that started by then.
+const roleAt = (date) => roles.filter((r) => r.from <= date).sort((a, b) => b.from - a.from)[0] ?? roles.at(-1)
+// Modes that act on the timeline show their hint next to the heading.
+const CHART_MODES = ['scrub', 'policy', 'drift']
 
 export function Home() {
   const [active, setActive] = useState(null)
+  const [asOf, setAsOf] = useState(null)
+  const { fx } = useFx()
+  const shown = asOf ? roleAt(asOf) : NOW
+  const hint = CHART_MODES.includes(fx) && MODES.find((m) => m.id === fx)?.hint
   useEffect(() => {
     document.title = profile.name
   }, [])
@@ -15,18 +26,24 @@ export function Home() {
     <>
       <section className="pt-10 pb-12 sm:pt-14">
         <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-7xl">{profile.name}</h1>
-        {NOW && (
+        {shown && (
           <p className="mt-6 flex items-center gap-3 text-muted-foreground">
-            <span className="size-2 bg-signal" />
-            {NOW.title}, {NOW.company}
+            <span className={shown.current ? 'size-2 bg-signal' : 'size-2 border border-foreground/50'} />
+            {shown.title}, {shown.company}
+            {asOf && (
+              <span className="font-mono text-[11px] tracking-[0.08em] uppercase">· {monthLabel(asOf)}</span>
+            )}
           </p>
         )}
       </section>
 
       <section className="border-t pt-10 pb-20">
-        <h2 className="mb-8 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">Experience</h2>
+        <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+          <h2>Experience</h2>
+          {hint && <span className="normal-case tracking-normal">{hint}</span>}
+        </div>
 
-        <Timeline active={active} onActive={setActive} />
+        <Timeline active={active} onActive={setActive} onScrub={setAsOf} />
 
         <ul className="mt-12 border-t">
           {roles.map((role) => (
