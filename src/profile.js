@@ -6,10 +6,10 @@ export const profile = {
   role: 'Software engineer',
   // In the order they feed into each other.
   interests: [
-    { title: 'Infrastructure as code', body: 'Compute for large data systems, kept in code.' },
+    { title: 'Infrastructure as code', body: 'Big systems outgrow manual setup. Code you can rebuild, review, and roll back.' },
     { title: 'Data quality', body: 'Clean schemas, reliable systems, data for decisions.' },
     { title: 'AI research', body: 'RL environments, and the data feedback loops that improve them.' },
-    { title: 'Observability', body: 'What infrastructure, compute, and agents do, and why.' },
+    { title: 'Observability', body: 'More moving parts, more ways to fail. Seeing inside infrastructure and agents shows why.' },
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
