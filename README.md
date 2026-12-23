@@ -8,7 +8,7 @@ npm run dev    # http://localhost:5173
 npm run build  # outputs dist/
 ```
 
-- Content (name, links, jobs): `src/profile.js`
+- Content (name, location, links, jobs): `src/profile.js`
 - Tabs: "Work" plus each entry in `src/sections.js`
 - Posts: one Markdown file per post in `src/content/<tab>/`, for example `src/content/writing/first-post.md`:
 

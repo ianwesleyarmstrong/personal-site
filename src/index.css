@@ -90,7 +90,6 @@
     --signal: #1d3461;
     --highlight: #c7d2e8;
     --alert: #b3261e;
-    --block-current: #18191b;
 }
 
 .dark {
@@ -129,7 +128,6 @@
     --signal: #8aa2d8;
     --highlight: #2a3c66;
     --alert: #f07568;
-    --block-current: #e6e5df;
 }
 
 @layer base {
