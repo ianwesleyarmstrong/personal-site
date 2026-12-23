@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { reducedMotion, useFx } from '@/lib/fx'
+import { reducedMotion } from '@/lib/motion'
+import { addSpan, endSpan, startTrace } from '@/lib/trace'
 import { cn } from '@/lib/utils'
 
 const TOKENS = ['background', 'foreground', 'card', 'muted', 'muted-foreground', 'border', 'block', 'signal', 'highlight', 'ring']
-const HOLD_MS = 280
-const STEP_MS = 60
+const PLAN_MS = 700 // how long the plan shows before apply starts
+const STEP_MS = 45 // per token during apply
+const HOLD_MS = 1800 // how long the result stays
 
-// Read every token's value for one theme. Toggling the class and reading styles in one
+// Every token's value for one theme. Toggling the class and reading styles in one
 // synchronous block never paints, so the page does not flash.
 function readTokens(dark) {
   const el = document.documentElement
@@ -18,18 +20,17 @@ function readTokens(dark) {
   return values
 }
 
-// A two-position slide switch: knob left for light, right for dark.
-// In Plan mode, press and hold to see the token diff; release to apply it, drag off to discard.
+const pad = (name) => name.padEnd(17)
+
+// A two-position slide switch: knob left for light, right for dark. Each switch is a
+// `tofu apply` on the theme's tokens: the plan prints, then the tokens change one by one.
 export function ThemeToggle() {
-  const { fx } = useFx()
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  const [planState, setPlan] = useState(null) // { changes, state: plan | apply | applied | discarded, applied }
-  // Leaving Plan mode hides a plan that was never applied.
-  const plan = fx === 'plan' || (planState && planState.state !== 'plan') ? planState : null
-  const hold = useRef(null)
+  const [run, setRun] = useState(null) // { from, to, changes, applied, phase: plan | apply | done, secs }
   const timers = useRef([])
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
 
   function commit(next) {
     document.documentElement.classList.toggle('dark', next)
@@ -41,67 +42,58 @@ export function ThemeToggle() {
     setDark(next)
   }
 
-  const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
-  const close = (ms) => later(() => setPlan(null), ms)
-
-  function openPlan() {
-    hold.current = null
-    const from = readTokens(dark)
-    const to = readTokens(!dark)
-    const changes = TOKENS.filter((t) => from[t] !== to[t]).map((t) => ({ name: t, from: from[t], to: to[t] }))
-    setPlan({ changes, state: 'plan', applied: 0 })
-  }
-
   function apply() {
-    const { changes } = plan
+    if (run && run.phase !== 'done') return
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    const next = !dark
     const el = document.documentElement
-    const step = reducedMotion() ? 0 : STEP_MS
-    setPlan((p) => ({ ...p, state: 'apply' }))
+    const trace = startTrace('tofu apply', 'theme')
+
+    const planSpan = addSpan(trace, { name: 'plan' })
+    const refresh = addSpan(trace, { name: 'refresh theme.tokens', parent: planSpan })
+    const from = readTokens(dark)
+    const to = readTokens(next)
+    endSpan(trace, refresh)
+    const changes = TOKENS.filter((t) => from[t] !== to[t]).map((t) => ({ name: t, from: from[t], to: to[t] }))
+    const modes = { from: dark ? 'dark' : 'light', to: next ? 'dark' : 'light' }
+    endSpan(trace, planSpan, performance.now(), `plan · 1 to change`)
+    setRun({ modes, changes, applied: 0, phase: 'plan' })
+
+    const quick = reducedMotion()
+    const step = quick ? 0 : STEP_MS
+    const wait = quick ? 0 : PLAN_MS
+    const started = performance.now() + wait
+    let applySpan = null
+    let modify = null
+
+    later(() => {
+      applySpan = addSpan(trace, { name: 'apply' })
+      modify = addSpan(trace, { name: 'theme.tokens: modify', parent: applySpan })
+      setRun((r) => ({ ...r, phase: 'apply' }))
+    }, wait)
     changes.forEach((c, i) =>
       later(() => {
+        const t = performance.now()
         el.style.setProperty(`--${c.name}`, c.to)
-        setPlan((p) => p && { ...p, applied: i + 1 })
-      }, i * step),
+        addSpan(trace, { name: `set ${c.name}`, parent: modify, start: t, end: t + step })
+        setRun((r) => ({ ...r, applied: i + 1 }))
+      }, wait + i * step),
     )
-    later(() => {
-      commit(!dark)
-      for (const c of changes) el.style.removeProperty(`--${c.name}`)
-      setPlan((p) => p && { ...p, state: 'applied' })
-      close(1100)
-    }, changes.length * step + 40)
+    later(
+      () => {
+        const t = performance.now()
+        commit(next)
+        for (const c of changes) el.style.removeProperty(`--${c.name}`)
+        addSpan(trace, { name: 'commit .dark', parent: applySpan, start: t, end: performance.now() })
+        endSpan(trace, modify)
+        endSpan(trace, applySpan)
+        setRun((r) => ({ ...r, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) }))
+        later(() => setRun(null), HOLD_MS)
+      },
+      wait + changes.length * step + 20,
+    )
   }
-
-  const onPointerDown = (e) => {
-    if (fx !== 'plan' || e.button !== 0 || plan) return
-    hold.current = setTimeout(openPlan, HOLD_MS)
-  }
-  const onPointerUp = () => {
-    if (fx !== 'plan') return
-    if (hold.current) {
-      clearTimeout(hold.current)
-      hold.current = null
-      commit(!dark) // a quick tap still switches at once
-    } else if (plan?.state === 'plan') apply()
-  }
-  const onPointerLeave = () => {
-    clearTimeout(hold.current)
-    hold.current = null
-    if (plan?.state !== 'plan') return
-    setPlan((p) => ({ ...p, state: 'discarded' }))
-    close(1100)
-  }
-  // Keyboard, and every mode except Plan, switch on click.
-  const onClick = (e) => {
-    if (fx === 'plan' && e.detail > 0) return
-    commit(!dark)
-  }
-
-  const footer = {
-    plan: 'Release to apply · drag off to discard',
-    apply: `Applying · ${plan?.applied ?? 0}/${plan?.changes.length ?? 0}`,
-    applied: `Applied · ${plan?.changes.length ?? 0} changed`,
-    discarded: 'Plan discarded · 0 changed',
-  }[plan?.state]
 
   return (
     <div className="relative">
@@ -110,14 +102,9 @@ export function ThemeToggle() {
         role="switch"
         aria-checked={dark}
         aria-label="Dark mode"
-        title={fx === 'plan' ? 'Press and hold to plan' : dark ? 'Light mode' : 'Dark mode'}
-        onClick={onClick}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerLeave}
-        onPointerCancel={onPointerLeave}
-        onContextMenu={(e) => fx === 'plan' && e.preventDefault()}
-        className="group flex touch-none items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase select-none hover:text-foreground"
+        title={dark ? 'Light mode' : 'Dark mode'}
+        onClick={apply}
+        className="group flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase hover:text-foreground"
       >
         <span className="hidden sm:inline">{dark ? 'Dark' : 'Light'}</span>
         <span className="relative h-4 w-8 border border-foreground/40 transition-colors group-hover:border-foreground">
@@ -127,39 +114,41 @@ export function ThemeToggle() {
         </span>
       </button>
 
-      {plan && (
-        <div
+      {run && (
+        <pre
           role="status"
-          className="absolute top-full right-0 mt-4 w-80 max-w-[calc(100vw-2rem)] border border-foreground/25 bg-background p-3 font-mono text-[10px] tracking-[0.06em] text-muted-foreground"
+          aria-live="polite"
+          className="absolute top-full right-0 mt-4 w-[27rem] max-w-[calc(100vw-2rem)] overflow-x-auto border border-foreground/25 bg-background p-3 font-mono text-[10px] leading-[1.55] whitespace-pre text-muted-foreground"
         >
-          <div className="mb-2 flex justify-between tracking-[0.14em] text-foreground uppercase">
-            <span>Plan</span>
-            <span>
-              {plan.changes.length} to change → {dark ? 'light' : 'dark'}
+          <span className="text-foreground">$ tofu apply -auto-approve</span>
+          {'\n\n'}
+          OpenTofu will perform the following actions:{'\n\n'}
+          <span className="text-foreground">  # theme.tokens</span> will be updated in-place{'\n'}
+          <span className="text-signal">  ~</span> resource <span className="text-foreground">&quot;theme&quot; &quot;tokens&quot;</span> {'{'}
+          {'\n'}
+          <span className="text-signal">      ~</span> {pad('mode')}= &quot;{run.modes.from}&quot; -&gt;{' '}
+          <span className="text-foreground">&quot;{run.modes.to}&quot;</span>
+          {'\n'}
+          {run.changes.map((c, i) => (
+            <span key={c.name} className={cn(i < run.applied && 'text-foreground')}>
+              <span className="text-signal">      ~</span> {pad(c.name)}= &quot;{c.from}&quot; -&gt; &quot;{c.to}&quot;{'\n'}
             </span>
-          </div>
-          <ul className="flex flex-col gap-1 border-t border-foreground/15 pt-2">
-            {plan.changes.map((c, i) => (
-              <li
-                key={c.name}
-                className={cn(
-                  'grid grid-cols-[1ch_9rem_1fr] items-center gap-2 transition-colors',
-                  i < plan.applied && 'text-foreground',
-                  plan.state === 'discarded' && 'line-through opacity-50',
-                )}
-              >
-                <span>{i < plan.applied ? '✓' : '~'}</span>
-                <span className="truncate">--{c.name}</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="size-2 border border-foreground/20" style={{ background: c.from }} />→
-                  <span className="size-2 border border-foreground/20" style={{ background: c.to }} />
-                  <span className="truncate">{c.to}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-2 border-t border-foreground/15 pt-2 tracking-[0.14em] uppercase">{footer}</div>
-        </div>
+          ))}
+          {'    }\n\n'}
+          <span className="text-foreground">Plan:</span> 0 to add, 1 to change, 0 to destroy.
+          {run.phase !== 'plan' && (
+            <>
+              {'\n\n'}
+              theme.tokens: Modifying...
+              {run.phase === 'done' && (
+                <>
+                  {'\n'}theme.tokens: Modifications complete after {run.secs}s{'\n\n'}
+                  <span className="text-foreground">Apply complete! Resources: 0 added, 1 changed, 0 destroyed.</span>
+                </>
+              )}
+            </>
+          )}
+        </pre>
       )}
     </div>
   )

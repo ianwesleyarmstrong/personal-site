@@ -1,17 +1,15 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
-import { FxKeys } from '@/components/FxKeys'
 import { TabKeys } from '@/components/TabKeys'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { TracePanel } from '@/components/TracePanel'
+import { TraceView } from '@/components/TraceView'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { About } from '@/pages/About'
 import { Home } from '@/pages/Home'
 import { NotFound } from '@/pages/NotFound'
 import { Post } from '@/pages/Post'
 import { Section } from '@/pages/Section'
-import { useFx } from '@/lib/fx'
-import { addSpan, recordLoad, setCurrent, startGroup } from '@/lib/trace'
+import { addSpan, recordLoad, setCurrent, startTrace } from '@/lib/trace'
 import { profile } from '@/profile.js'
 import { sections } from '@/sections'
 
@@ -28,7 +26,6 @@ if (typeof window !== 'undefined') addEventListener('click', () => (lastClick = 
 
 export default function App() {
   const { pathname } = useLocation()
-  const { fx } = useFx()
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
@@ -41,10 +38,10 @@ export default function App() {
     tracedPath = pathname
     if (first) return recordLoad()
     const start = commit - lastClick < 1000 ? lastClick : commit
-    const group = startGroup(`route ${pathname}`, start)
-    setCurrent(group)
-    addSpan(group, 'click → commit', start, commit)
-    requestAnimationFrame(() => addSpan(group, 'paint', commit, performance.now()))
+    const trace = startTrace(`GET ${pathname}`, 'router', start)
+    setCurrent(trace)
+    addSpan(trace, { name: 'react.commit', service: 'react', start, end: commit })
+    requestAnimationFrame(() => addSpan(trace, { name: 'paint', service: 'browser', start: commit, end: performance.now() }))
   }, [pathname])
 
   return (
@@ -57,16 +54,13 @@ export default function App() {
           </div>
         </header>
 
-        {/* Trace sits in the left margin on wide screens, and above the mode keys otherwise. */}
-        {fx === 'trace' && (
-          <aside
-            aria-label="Page trace"
-            className="fixed top-14 bottom-0 left-0 hidden w-[calc((100vw-48rem)/2)] max-w-80 overflow-y-auto border-r px-5 py-6 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase xl:block"
-          >
-            <div className="mb-4 tracking-[0.14em] text-foreground">Trace</div>
-            <TracePanel />
-          </aside>
-        )}
+        {/* Traces of this page sit in the left margin on wide screens. */}
+        <aside
+          aria-label="Traces"
+          className="fixed top-14 bottom-0 left-0 hidden w-[calc((100vw-48rem)/2)] max-w-[28rem] overflow-y-auto border-r px-5 py-6 text-muted-foreground xl:block"
+        >
+          <TraceView />
+        </aside>
 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
           <Routes>
@@ -79,14 +73,6 @@ export default function App() {
         </main>
 
         <footer className="border-t">
-          <div className="mx-auto max-w-3xl px-4 pt-6 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:px-6">
-            {fx === 'trace' && (
-              <div className="mb-6 xl:hidden">
-                <TracePanel />
-              </div>
-            )}
-            <FxKeys />
-          </div>
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-6 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:px-6">
             <span>
               © {YEAR} {profile.name}

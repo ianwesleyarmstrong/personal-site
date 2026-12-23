@@ -4,26 +4,23 @@ import * as d3 from 'd3'
 import 'd3-transition'
 import { useEffect, useRef, useState } from 'react'
 import { blockFill, companies, roles } from '@/lib/career'
-import { reducedMotion, useFx } from '@/lib/fx'
+import { reducedMotion } from '@/lib/motion'
 import { createAgent } from '@/lib/policy'
-import { addSpan, currentGroup } from '@/lib/trace'
+import { addSpan, currentTrace, endSpan, startTrace } from '@/lib/trace'
 
 const ROW = 32
 const GAP = 8
-const TOP = 22 // room for the NOW needle's label
+const TOP = 22 // room for the labels above the chart
 const AXIS = 30
+const EPISODES = 360
+const BATCH = 40 // episodes per trace span
 // Most recent company on the top row.
 const rows = [...companies].reverse()
-const monthLabel = (d) => d3.timeFormat('%b %Y')(d).toUpperCase()
-// Role starts and ends: the scrub needle holds on these.
-const boundaries = [...new Set(roles.flatMap((r) => [+d3.timeMonth.floor(r.from), +d3.timeMonth.floor(r.to)]))].map(
-  (t) => new Date(t),
-)
 
 // Career as blocks on a tuning scale: one row per company, one block per role, width = time in the role.
-// The interactive mode (see lib/fx) adds behaviour on top: scrub, policy or drift.
-export function Timeline({ active, onActive, onScrub }) {
-  const { fx } = useFx()
+// On top, an agent learns by Q-learning a path from the first job to NOW. Cells inside a block are
+// cheap, empty cells are costly. Click a block to take it out of the environment; the agent learns again.
+export function Timeline({ active, onActive }) {
   const ref = useRef(null)
   const [width, setWidth] = useState(0)
   const drawn = useRef(false)
@@ -53,24 +50,7 @@ export function Timeline({ active, onActive, onScrub }) {
     const blockX = (d) => Math.min(x(d.from), width - blockWidth(d))
     const years = x.ticks(d3.timeYear.every(1))
     const months = x.ticks(d3.timeMonth.every(1))
-
-    // The needle, and the clip that hides blocks to its right. `date` null means NOW.
-    function placeNeedle(date) {
-      const px = date ? x(date) : width
-      const now = svg.select('.now')
-      now.select('line').attr('x1', px - 0.5).attr('x2', px - 0.5)
-      now.select('rect').attr('x', px - 12)
-      const left = px < 70
-      now
-        .select('text')
-        .attr('x', left ? px + 6 : px - 6)
-        .attr('text-anchor', left ? 'start' : 'end')
-        .text(date ? monthLabel(date) : 'NOW')
-      svg.select('#tl-clip rect').attr('width', Math.max(0, px + 2))
-      svg.select('.ghost').style('opacity', date ? 1 : 0)
-      now.attr('aria-valuetext', date ? monthLabel(date) : 'Now')
-    }
-    geo.current = { x, y, bh, blockX, blockWidth, placeNeedle }
+    geo.current = { x, y, bh }
 
     // Year grid behind the blocks.
     svg
@@ -83,19 +63,6 @@ export function Timeline({ active, onActive, onScrub }) {
       .attr('y1', 0)
       .attr('y2', base)
       .attr('class', 'stroke-border')
-
-    // Outlines of every block, shown while the needle is in the past.
-    svg
-      .select('.ghost')
-      .selectAll('rect')
-      .data(roles, (d) => d.id)
-      .join('rect')
-      .attr('x', (d) => blockX(d) + 0.5)
-      .attr('y', (d) => y(d.company) + 0.5)
-      .attr('width', (d) => blockWidth(d) - 1)
-      .attr('height', bh - 1)
-      .attr('class', 'fill-none stroke-foreground/25')
-    svg.select('#tl-clip rect').attr('x', -2).attr('y', -2).attr('height', base + 4)
 
     const blocks = svg
       .select('.blocks')
@@ -155,20 +122,14 @@ export function Timeline({ active, onActive, onScrub }) {
       .attr('class', 'fill-muted-foreground font-mono text-[10px] tracking-[0.06em]')
       .text(d3.timeFormat('%Y'))
 
-    // NOW needle. The wide transparent rect is its grab area in Scrub mode.
+    // NOW needle at the right edge of the scale.
     const now = svg.select('.now')
-    now
-      .selectAll('rect')
-      .data([0])
-      .join('rect')
-      .attr('y', -TOP)
-      .attr('width', 24)
-      .attr('height', TOP + base + 12)
-      .attr('class', 'fill-transparent')
     now
       .selectAll('line')
       .data([0])
       .join('line')
+      .attr('x1', width - 0.5)
+      .attr('x2', width - 0.5)
       .attr('y1', -TOP + 4)
       .attr('y2', base + 9)
       .style('stroke', 'var(--signal)')
@@ -176,11 +137,13 @@ export function Timeline({ active, onActive, onScrub }) {
       .selectAll('text')
       .data([0])
       .join('text')
+      .attr('x', width - 6)
       .attr('y', -TOP + 12)
+      .attr('text-anchor', 'end')
       .attr('class', 'fill-foreground font-mono text-[10px] tracking-[0.14em]')
-    placeNeedle(null)
+      .text('NOW')
 
-    addSpan(currentGroup(), 'timeline draw', t0, performance.now())
+    addSpan(currentTrace(), { name: 'timeline.draw', service: 'timeline', start: t0, end: performance.now() })
   }, [width, base, onActive])
 
   useEffect(() => {
@@ -189,82 +152,9 @@ export function Timeline({ active, onActive, onScrub }) {
       .style('opacity', (d) => (active && d.id !== active ? 0.3 : 1))
   }, [active, width])
 
-  // Scrub: drag anywhere on the chart to move the needle back in time. It holds on
-  // month ticks and role boundaries, and springs back to NOW on release.
+  // The agent. Each training run is a trace: one span per batch of episodes, then the rollout.
   useEffect(() => {
-    if (fx !== 'scrub' || !width || !geo.current) return
-    const { x, placeNeedle } = geo.current
-    const svg = d3.select(ref.current).select('svg')
-    const now = svg.select('.now')
-    const [lo, hi] = x.domain()
-    const last = d3.timeMonth.floor(hi)
-    let date = null
-
-    const clamp = (d) => (d >= last ? null : d < lo ? lo : d)
-    const snap = (px) => {
-      const near = boundaries.find((b) => Math.abs(x(b) - px) < 8)
-      return clamp(near ?? d3.timeMonth.round(x.invert(Math.max(0, Math.min(width, px)))))
-    }
-    const set = (d) => {
-      date = d
-      placeNeedle(d)
-      onScrub(d)
-    }
-    const release = () => {
-      if (!date) return
-      if (reducedMotion()) return set(null)
-      const from = +date
-      const to = +hi
-      svg
-        .transition('needle')
-        .duration(520)
-        .ease(d3.easeBackOut.overshoot(1.2))
-        .tween('needle', () => (t) => {
-          const v = from + (to - from) * t
-          set(t >= 1 || v >= +last ? null : new Date(v))
-        })
-    }
-
-    svg.style('touch-action', 'pan-y').style('cursor', 'ew-resize')
-    svg.call(
-      d3
-        .drag()
-        .container(svg.select('g').node())
-        .on('start drag', (event) => {
-          svg.interrupt('needle')
-          set(snap(event.x))
-        })
-        .on('end', release),
-    )
-
-    // Keyboard: the needle is a slider.
-    now
-      .attr('tabindex', 0)
-      .attr('role', 'slider')
-      .attr('aria-label', 'Point in time')
-      .on('keydown', (event) => {
-        if (event.key === 'Escape' || event.key === 'End') return set(null)
-        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
-        if (!step) return
-        event.preventDefault()
-        svg.interrupt('needle')
-        set(clamp(d3.timeMonth.offset(date ?? last, step)))
-      })
-      .on('blur', release)
-
-    return () => {
-      svg.interrupt('needle').on('.drag', null).style('touch-action', null).style('cursor', null)
-      now.attr('tabindex', null).attr('role', null).attr('aria-label', null).on('keydown', null).on('blur', null)
-      placeNeedle(null)
-      onScrub(null)
-    }
-  }, [fx, width, onScrub])
-
-  // Policy: an agent learns, by Q-learning, a path from the first job to NOW across the
-  // career grid. Cells inside a block are cheap; empty cells are costly. Click a block to
-  // remove it from the environment, and the agent learns again.
-  useEffect(() => {
-    if (fx !== 'policy' || !width || !geo.current) return
+    if (!width || !geo.current) return
     const { x, y, bh } = geo.current
     const svg = d3.select(ref.current).select('svg')
     const layer = svg.select('.overlay')
@@ -283,6 +173,7 @@ export function Timeline({ active, onActive, onScrub }) {
       .curve(d3.curveStepAfter)
 
     let timer = null
+    let startDelay = null
     const label = layer
       .append('text')
       .attr('x', 0)
@@ -293,11 +184,15 @@ export function Timeline({ active, onActive, onScrub }) {
     const agent = layer.append('rect').attr('width', 8).attr('height', 8).style('fill', 'var(--foreground)')
     const moveAgent = ([r, c]) => agent.attr('x', cx(c) - 4).attr('y', cy(r) - 4)
 
-    function train() {
+    function train(traceName, change) {
       clearInterval(timer)
       trails.selectAll('*').remove()
       best.attr('d', null)
       agent.interrupt()
+      const trace = startTrace(traceName, 'policy')
+      if (change) addSpan(trace, { name: change, service: 'policy' })
+
+      const envSpan = addSpan(trace, { name: 'env.build', service: 'policy' })
       const open = Array.from(rows, () => new Uint8Array(cols))
       for (const role of roles) {
         if (removed.has(role.id)) continue
@@ -305,33 +200,53 @@ export function Timeline({ active, onActive, onScrub }) {
         for (let c = monthIndex(role.from); c <= Math.min(cols - 1, monthIndex(role.to)); c++) open[r][c] = 1
       }
       const env = createAgent({ rows: rows.length, cols, open: (r, c) => open[r][c] === 1 })
-      const EPISODES = 360
+      endSpan(trace, envSpan)
+
       const epsilon = (ep) => Math.max(0.02, 0.4 * (1 - ep / 260))
+      const trainSpan = addSpan(trace, { name: 'train', service: 'policy' })
+      let batch = null
       let ep = 0
       let paths = []
+      let sum = 0
+
+      const runEpisode = () => {
+        if (ep % BATCH === 0) batch = addSpan(trace, { name: `episodes ${ep + 1}–${ep + BATCH}`, parent: trainSpan })
+        const result = env.episode(epsilon(ep++))
+        sum += result.ret
+        if (ep % BATCH === 0) {
+          endSpan(trace, batch, performance.now(), `${batch.name} · return ${(sum / BATCH).toFixed(2)}`)
+          sum = 0
+        }
+        return result
+      }
 
       const finish = () => {
         clearInterval(timer)
+        endSpan(trace, trainSpan)
+        const rollout = addSpan(trace, { name: 'rollout.greedy', service: 'policy' })
         const g = env.greedy()
+        endSpan(trace, rollout, performance.now(), `rollout.greedy · return ${g.ret.toFixed(2)}`)
         trails.selectAll('*').remove()
         best.attr('d', line(g.path)).attr('stroke-width', 1.5)
-        label.text(`EP ${ep} · CONVERGED · RETURN ${g.ret.toFixed(2)}`)
+        label.text(`EP ${ep} · RETURN ${g.ret.toFixed(2)}`)
         if (reducedMotion()) return moveAgent(g.path.at(-1))
         moveAgent(g.path[0])
+        const duration = g.path.length * 30
+        addSpan(trace, { name: 'agent.walk', service: 'timeline', end: performance.now() + duration })
         agent
           .transition()
-          .duration(g.path.length * 30)
+          .duration(duration)
           .ease(d3.easeLinear)
           .tween('walk', () => (t) => moveAgent(g.path[Math.min(g.path.length - 1, Math.floor(t * g.path.length))]))
       }
 
       if (reducedMotion()) {
-        while (ep < EPISODES) env.episode(epsilon(ep++))
+        while (ep < EPISODES) runEpisode()
         return finish()
       }
       timer = setInterval(() => {
         let latest
-        for (let k = 0; k < 4; k++) latest = env.episode(epsilon(ep++))
+        for (let k = 0; k < 4; k++) latest = runEpisode()
         paths = [...paths.slice(-9), latest.path]
         trails
           .selectAll('path')
@@ -349,141 +264,30 @@ export function Timeline({ active, onActive, onScrub }) {
 
     const blocks = svg.selectAll('.blocks g')
     blocks.on('click.policy', (_, d) => {
-      if (removed.has(d.id)) removed.delete(d.id)
+      const verb = removed.has(d.id) ? 'restore' : 'remove'
+      if (verb === 'restore') removed.delete(d.id)
       else removed.add(d.id)
       blocks.select('rect').style('fill-opacity', (b) => (removed.has(b.id) ? 0.15 : null))
-      train()
+      train('policy.retrain', `env.${verb} ${d.company}`)
     })
-    train()
+    // Let the blocks grow in before the agent starts.
+    startDelay = setTimeout(() => train('policy.train'), reducedMotion() ? 0 : 900)
 
     return () => {
+      clearTimeout(startDelay)
       clearInterval(timer)
       agent.interrupt()
       layer.selectAll('*').remove()
       blocks.on('click.policy', null).select('rect').style('fill-opacity', null)
     }
-  }, [fx, width])
-
-  // Drift: while the page sits idle or hidden, blocks slide away from their true place.
-  // On the next input the page shows a plan of what changed, then applies it.
-  useEffect(() => {
-    if (fx !== 'drift' || !width || !geo.current) return
-    const { blockX, blockWidth, y, bh } = geo.current
-    const svg = d3.select(ref.current).select('svg')
-    const layer = svg.select('.overlay')
-    const rects = svg.selectAll('.blocks g').select('rect')
-    const drift = new Map()
-    const IDLE_MS = 6000
-    let lastInput = performance.now()
-    let hiddenAt = null
-    let phase = 'idle' // idle | plan | apply
-    const timers = []
-
-    const label = layer
-      .append('text')
-      .attr('x', 0)
-      .attr('y', -TOP + 12)
-      .attr('class', 'fill-muted-foreground font-mono text-[10px] tracking-[0.14em]')
-    const outlines = layer.append('g')
-
-    const place = (duration) => {
-      const s =
-        duration && !reducedMotion() ? rects.transition('drift').duration(duration).ease(d3.easeCubicInOut) : rects
-      s.attr('x', (d) => blockX(d) + (drift.get(d.id)?.dx ?? 0)).attr('width', (d) =>
-        Math.max(4, blockWidth(d) + (drift.get(d.id)?.dw ?? 0)),
-      )
-    }
-    const driftOne = (duration) => {
-      const free = roles.filter((r) => !drift.has(r.id))
-      if (!free.length) return
-      const role = free[Math.floor(Math.random() * free.length)]
-      const sign = () => (Math.random() < 0.5 ? -1 : 1)
-      drift.set(role.id, { dx: sign() * (6 + Math.random() * 14), dw: sign() * (6 + Math.random() * 24) })
-      place(duration)
-      label.text(`${drift.size} DRIFTED`)
-    }
-
-    const tick = setInterval(() => {
-      if (phase !== 'idle' || document.hidden) return
-      if (performance.now() - lastInput > IDLE_MS) driftOne(2400)
-    }, 2500)
-
-    function reconcile() {
-      if (phase !== 'idle' || !drift.size) return
-      phase = 'plan'
-      const n = drift.size
-      outlines
-        .selectAll('rect')
-        .data(roles.filter((r) => drift.has(r.id)))
-        .join('rect')
-        .attr('x', (d) => blockX(d) + 0.5)
-        .attr('y', (d) => y(d.company) + 0.5)
-        .attr('width', (d) => blockWidth(d) - 1)
-        .attr('height', bh - 1)
-        .attr('stroke-dasharray', '3 2')
-        .attr('class', 'fill-none')
-        .style('stroke', 'var(--signal)')
-      label.text(`PLAN · ${n} TO CHANGE`)
-      timers.push(
-        setTimeout(() => {
-          phase = 'apply'
-          label.text(`APPLYING · ${n}`)
-          drift.clear()
-          place(700)
-          timers.push(
-            setTimeout(() => {
-              outlines.selectAll('*').remove()
-              label.text('0 DRIFT')
-              phase = 'idle'
-              lastInput = performance.now()
-              timers.push(setTimeout(() => phase === 'idle' && !drift.size && label.text(''), 1800))
-            }, 750),
-          )
-        }, 1400),
-      )
-    }
-
-    const onInput = () => {
-      lastInput = performance.now()
-      reconcile()
-    }
-    const onVisibility = () => {
-      if (document.hidden) {
-        hiddenAt = performance.now()
-        return
-      }
-      const away = hiddenAt ? performance.now() - hiddenAt : 0
-      hiddenAt = null
-      for (let i = 0; i < Math.min(roles.length, Math.ceil(away / 2000)); i++) driftOne(0)
-    }
-    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart']
-    for (const e of events) addEventListener(e, onInput, { passive: true })
-    document.addEventListener('visibilitychange', onVisibility)
-
-    return () => {
-      clearInterval(tick)
-      for (const t of timers) clearTimeout(t)
-      for (const e of events) removeEventListener(e, onInput)
-      document.removeEventListener('visibilitychange', onVisibility)
-      drift.clear()
-      rects.interrupt('drift')
-      place(0)
-      layer.selectAll('*').remove()
-    }
-  }, [fx, width])
+  }, [width])
 
   return (
     <div ref={ref} className="w-full">
       <svg width={width} height={height} className="block overflow-visible" role="img" aria-label="Career timeline">
-        <defs>
-          <clipPath id="tl-clip">
-            <rect />
-          </clipPath>
-        </defs>
         <g transform={`translate(0,${TOP})`}>
           <g className="grid" />
-          <g className="ghost transition-opacity duration-200" style={{ opacity: 0 }} />
-          <g className="blocks" clipPath="url(#tl-clip)" />
+          <g className="blocks" />
           <g className="axis" />
           <g className="overlay pointer-events-none" />
           <g className="now" />
