@@ -1,13 +1,58 @@
 :root {
-  --bg: #ffffff;
-  --fg: #1a1a1a;
-  --link: #0b5fff;
-  font-family: system-ui, sans-serif;
-  line-height: 1.6;
+  --bg: #fbfaf7;
+  --fg: #1c1b19;
+  --muted: #6b6760;
+  --rule: #e4e0d8;
+  --accent: #9a4a26;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #111; --fg: #eee; --link: #7aa7ff; }
+  :root {
+    --bg: #151412;
+    --fg: #ebe7df;
+    --muted: #9b968c;
+    --rule: #2c2a26;
+    --accent: #e0915f;
+  }
 }
+
+* { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); }
-main { max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
-a { color: var(--link); }
+main { max-width: 38rem; margin: 0 auto; padding: 6rem 1.25rem 4rem; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; }
+h1 { font-size: 2.6rem; letter-spacing: -0.01em; line-height: 1.1; }
+h2 {
+  font-size: 0.8rem; font-family: var(--sans); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+h3 { font-size: 1.15rem; }
+p { margin: 0.5rem 0 0; }
+
+.tagline { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.2rem; margin-top: 0.4rem; }
+
+a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; transition: text-decoration-color 0.15s, color 0.15s; }
+a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+nav { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+
+section { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
+
+.jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
+.jobs li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; }
+.dates { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; padding-top: 0.2rem; }
+.company { color: var(--muted); }
+.jobs p { color: var(--muted); }
+
+footer { margin-top: 5rem; color: var(--muted); font-size: 0.8rem; }
+
+@media (max-width: 520px) {
+  main { padding-top: 3.5rem; }
+  .jobs li { grid-template-columns: 1fr; gap: 0.2rem; }
+}
