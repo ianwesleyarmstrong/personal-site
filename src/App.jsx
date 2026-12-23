@@ -85,20 +85,18 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div className="flex min-h-svh flex-col pl-[57px] xl:pl-0">
-        <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
+      <div data-traces={tracesOpen} className="flex min-h-svh flex-col pl-rail xl:data-[traces=true]:pl-dock">
+        <header className="sticky top-0 z-10 border-b bg-background">
+          <div className="sheet toolbar">
             <TabKeys tabs={TABS} />
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
           </div>
         </header>
 
         {/* Traces of this page, docked full height on the left. Collapses to a rail. */}
         <TraceDock open={tracesOpen} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
 
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
+        <main className="sheet flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
@@ -109,13 +107,13 @@ export default function App() {
         </main>
 
         <footer className="border-t">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-6 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:px-6">
+          <div className="sheet label flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 text-muted-foreground">
             <span>
               © {YEAR} {profile.name}
             </span>
             <span className="flex gap-4">
               {profile.links.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="hover:text-foreground">
+                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="back">
                   {link.label} ↗
                 </a>
               ))}

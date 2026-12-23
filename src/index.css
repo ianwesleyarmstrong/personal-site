@@ -3,143 +3,104 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter-tight";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/archivo/wdth.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
-    --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --color-signal: var(--signal);
-    --color-highlight: var(--highlight);
-    --color-alert: var(--alert);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --spacing: 0.25rem;
+  --spacing-control: calc(8 * var(--spacing));
+  --spacing-header: calc(14 * var(--spacing));
+  --spacing-rail: calc(14 * var(--spacing) + 1px); /* the header's height plus its rule: a square top cell */
+  --spacing-dock: var(--dock-w, 20rem); /* TraceDock sets --dock-w when the panel is resized */
+  --spacing-inset: var(--inset);
+  --text-*: initial;
+  --text-detail: 0.75rem;
+  --text-detail--line-height: 1rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-subhead: 1.5rem;
+  --text-subhead--line-height: 2rem;
+  --text-title: 2.5rem;
+  --text-title--line-height: 2.5rem;
+  --text-display: 5rem;
+  --text-display--line-height: 5rem;
+  --tracking-*: initial;
+  --tracking-label: 0.06em;
+  --tracking-title: -0.035em;
+  --font-display: 'Archivo Variable', var(--font-sans); /* the name only */
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --color-signal: var(--signal);
+  --color-highlight: var(--highlight);
+  --color-alert: var(--alert);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-destructive: var(--alert);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-*: initial;
 }
 
 :root {
-    --background: #f1f0eb;
-    --foreground: #18191b;
-    --card: #f7f6f2;
-    --card-foreground: #18191b;
-    --popover: #18191b;
-    --popover-foreground: #f7f6f2;
-    --primary: #18191b;
-    --primary-foreground: #f7f6f2;
-    --secondary: #e7e6e0;
-    --secondary-foreground: #18191b;
-    --muted: #e7e6e0;
-    --muted-foreground: #5d5e62;
-    --accent: #dedcd5;
-    --accent-foreground: #18191b;
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: #d6d5ce;
-    --input: #d6d5ce;
-    --ring: #1d3461;
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-    --block: #c9c8c1;
-    --signal: #1d3461;
-    --highlight: #c7d2e8;
-    --alert: #b3261e;
+  --inset: calc(3 * var(--spacing));
+  --gutter: calc(4 * var(--spacing));
+  --background: #f2f2ef;
+  --foreground: #15181d;
+  --card: #fafaf8;
+  --muted: #e5e7e8;
+  --muted-foreground: #515966;
+  --border: #c1c6cc;
+  --block: #c7d0db;
+  --signal: #1d3967;
+  --highlight: #c7d7ef;
+  --ring: #1d3967;
+  --alert: #b3261e;
 }
 
 .dark {
-    --background: #0a0f1c;
-    --foreground: #e6e5df;
-    --card: #0f1524;
-    --card-foreground: #e6e5df;
-    --popover: #e6e5df;
-    --popover-foreground: #0a0f1c;
-    --primary: #e6e5df;
-    --primary-foreground: #0a0f1c;
-    --secondary: #131a2b;
-    --secondary-foreground: #e6e5df;
-    --muted: #131a2b;
-    --muted-foreground: #959bab;
-    --accent: #1a2236;
-    --accent-foreground: #e6e5df;
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: #232b3e;
-    --input: #232b3e;
-    --ring: #8aa2d8;
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-    --block: #2e3850;
-    --signal: #8aa2d8;
-    --highlight: #2a3c66;
-    --alert: #f07568;
+  --background: #0a101e;
+  --foreground: #e9ebef;
+  --card: #10192a;
+  --muted: #172238;
+  --muted-foreground: #a6b1c4;
+  --border: #35435a;
+  --block: #304361;
+  --signal: #9ab9ed;
+  --highlight: #2a3c66;
+  --ring: #9ab9ed;
+  --alert: #f07568;
+}
+
+@media (width < 26rem) {
+  :root {
+  --inset: calc(2 * var(--spacing));
+  }
+}
+
+@media (width >= 40rem) {
+  :root {
+  --gutter: calc(8 * var(--spacing));
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-    }
+    @apply border-border;
+  }
   body {
-    @apply bg-background text-foreground;
-    }
-  html {
-    @apply font-sans;
-    }
+    @apply bg-background font-sans text-body text-foreground;
+  }
+  button {
+    cursor: pointer;
+  }
   ::selection {
     background: var(--highlight);
     color: var(--foreground);
@@ -150,46 +111,102 @@
   }
 }
 
-/* Body text for Markdown posts. */
 @layer components {
+  .sheet {
+    @apply mx-auto w-full max-w-4xl;
+    padding-inline: var(--gutter);
+  }
+  .toolbar {
+    @apply flex h-header shrink-0 items-center justify-between;
+  }
+  .label, .key, .section-label {
+    @apply font-mono text-detail font-medium tracking-label uppercase;
+  }
+  .key {
+    @apply inline-flex h-control shrink-0 items-center justify-center gap-2 px-inset whitespace-nowrap transition-colors;
+  }
+  .frame {
+    @apply border border-muted-foreground hover:border-foreground;
+  }
+  .page {
+    @apply py-8 sm:py-12;
+  }
+  .title {
+    @apply text-title font-semibold tracking-title text-balance wrap-anywhere;
+  }
+  .subtitle {
+    @apply mt-4 flex items-center gap-2;
+  }
+  .subtitle::before {
+    content: "";
+    @apply size-2 shrink-0 bg-signal;
+  }
+  .datum {
+    @apply relative border-t border-signal;
+  }
+  .datum::before, .datum::after {
+    content: "";
+    @apply absolute -top-2 h-4 w-px bg-signal;
+  }
+  .datum::before {
+    @apply left-0;
+  }
+  .datum::after {
+    @apply right-0;
+  }
+  .section-label {
+    @apply py-4 text-signal;
+  }
+  .trace-row {
+    @apply grid h-control grid-cols-[46%_1fr_8ch] items-center;
+  }
+  .entry {
+    @apply grid items-baseline gap-x-4 gap-y-1 py-3 transition-colors;
+  }
+  .back {
+    @apply inline-flex h-control items-center text-muted-foreground hover:text-foreground;
+  }
   .prose {
-    @apply leading-relaxed;
+    @apply max-w-prose wrap-anywhere;
   }
   .prose > * + * {
-    @apply mt-5;
+    @apply mt-4;
   }
   .prose h2 {
-    @apply mt-12 text-2xl font-semibold tracking-tight;
+    @apply mt-12 text-subhead font-semibold tracking-title;
   }
   .prose h3 {
-    @apply mt-10 text-lg font-semibold;
+    @apply mt-8 font-semibold;
+  }
+  .prose > :first-child {
+    @apply mt-0;
   }
   .prose a {
-    @apply underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground;
+    @apply text-signal underline underline-offset-4;
   }
   .prose ul {
-    @apply list-disc pl-5;
+    @apply list-disc pl-4;
   }
   .prose ol {
-    @apply list-decimal pl-5;
+    @apply list-decimal pl-4;
   }
   .prose li + li {
-    @apply mt-1.5;
+    @apply mt-1;
   }
   .prose blockquote {
-    @apply border-l-2 border-foreground pl-4 text-muted-foreground;
+    @apply border-l border-signal pl-4 text-muted-foreground;
   }
   .prose code {
-    @apply bg-muted px-1 py-0.5 font-mono text-[0.9em];
+    @apply bg-muted px-1 font-mono text-detail;
   }
   .prose pre {
-    @apply overflow-x-auto border bg-muted p-4 text-sm;
+    @apply border bg-muted p-4 text-detail whitespace-pre-wrap;
   }
   .prose pre code {
-    @apply bg-transparent p-0;
+    @apply p-0;
   }
   .prose hr {
-    @apply my-10 border-t;
+    @apply my-8 border-t;
   }
   .prose img {
     @apply border;

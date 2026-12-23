@@ -142,19 +142,19 @@ export function ThemeToggle() {
         aria-label={`Plan a switch to ${dark ? 'light' : 'dark'} mode`}
         onClick={() => (waiting ? answer(false) : plan())}
         className={cn(
-          'group flex h-8 items-center gap-2 border px-2 font-mono sm:gap-2.5 sm:px-2.5 text-[10px] tracking-[0.14em] uppercase transition-colors',
+          'group key frame',
           waiting
             ? 'border-foreground text-foreground'
-            : 'border-foreground/25 text-muted-foreground hover:border-foreground hover:text-foreground',
+            : 'text-muted-foreground hover:text-foreground',
         )}
       >
         {/* The call to action: what a press does. */}
         <span className="whitespace-nowrap">
-          <span className="hidden sm:inline">Plan </span>→ {dark ? 'Light' : 'Dark'}
+          <span className="hidden sm:inline">Plan → </span>{dark ? 'Light' : 'Dark'}
         </span>
-        <span className="relative h-4 w-8 border border-foreground/40 transition-colors group-hover:border-foreground">
+        <span className="relative hidden h-4 w-8 outline outline-offset-[-1px] outline-muted-foreground transition-colors min-[23rem]:block group-hover:outline-foreground">
           <span
-            className={`absolute top-0.5 left-0.5 size-2.5 bg-foreground transition-transform duration-200 ease-out ${dark ? 'translate-x-4' : ''}`}
+            className={`absolute top-1/2 left-1 size-2 -translate-y-1/2 bg-foreground transition-transform duration-200 ease-out ${dark ? 'translate-x-4' : ''}`}
           />
         </span>
       </button>
@@ -163,7 +163,7 @@ export function ThemeToggle() {
         <pre
           role="status"
           aria-live="polite"
-          className="absolute top-full right-0 mt-4 w-[27rem] max-w-[calc(100vw-2rem)] overflow-x-auto border border-foreground/25 bg-background p-3 font-mono text-[10px] leading-[1.55] whitespace-pre text-muted-foreground"
+          className="absolute top-full right-0 mt-4 max-h-[calc(100dvh-5rem)] w-[30rem] max-w-[calc(100vw-var(--spacing-rail)-2*var(--gutter))] overflow-y-auto border border-muted-foreground bg-card p-4 font-mono text-detail whitespace-pre-wrap text-muted-foreground wrap-anywhere"
         >
           <span className="text-foreground">$ tofu apply</span>
           {'\n\n'}
@@ -188,19 +188,19 @@ export function ThemeToggle() {
           {'  '}
           <span className="text-foreground">Enter a value:</span>{' '}
           {waiting ? (
-            <span className="inline-flex gap-1.5 align-middle">
+            <span className="inline-flex gap-2 align-middle">
               <button
                 type="button"
                 autoFocus
                 onClick={() => answer(true)}
-                className="bg-foreground px-2 text-background hover:opacity-85"
+                className="key bg-signal text-background normal-case hover:opacity-85"
               >
                 yes
               </button>
               <button
                 type="button"
                 onClick={() => answer(false)}
-                className="border border-foreground/40 px-2 text-foreground hover:border-foreground"
+                className="key frame text-foreground normal-case"
               >
                 no
               </button>

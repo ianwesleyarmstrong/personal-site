@@ -29,19 +29,19 @@ export function Post() {
   if (!post) return <NotFound />
 
   return (
-    <article className="pt-12 pb-20 sm:pt-16">
+    <article className="page">
       {/* Reading progress, pinned under the header. */}
-      <div ref={bar} aria-hidden className="fixed inset-x-0 top-14 z-10 h-0.5 origin-left scale-x-0 bg-signal" />
+      <div ref={bar} aria-hidden className="fixed inset-x-0 top-header z-10 h-0.5 origin-left scale-x-0 bg-signal" />
       <Link
         to={`/${section.slug}`}
-        className="font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase hover:text-foreground"
+        className="back label"
       >
         ← {section.label}
       </Link>
-      <h1 className="mt-10 text-4xl leading-[1.1] font-semibold tracking-[-0.03em] sm:text-5xl">{post.title}</h1>
-      <p className="mt-4 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase">{formatDate(post.date)}</p>
+      <h1 className="title mt-4">{post.title}</h1>
+      <p className="mt-4 label text-muted-foreground">{formatDate(post.date)}</p>
       {/* Post bodies are the site owner's own Markdown files, rendered at build time. */}
-      <div className="prose mt-12 border-t pt-10" dangerouslySetInnerHTML={{ __html: renderPost(post) }} />
+      <div className="prose datum mt-8 pt-8" dangerouslySetInnerHTML={{ __html: renderPost(post) }} />
     </article>
   )
 }

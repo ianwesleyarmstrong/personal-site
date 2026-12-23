@@ -15,16 +15,16 @@ export function Section() {
   const posts = postsIn(section.slug)
 
   return (
-    <section className="pt-10 pb-20 sm:pt-14">
-      <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{section.label}</h1>
-      <ul className="mt-12 border-t">
+    <section className="page">
+      <h1 className="title">{section.label}</h1>
+      <ul className="datum mt-8">
         {posts.map((post) => (
           <li key={post.slug} className="border-b">
             <Link
               to={`/${section.slug}/${post.slug}`}
-              className="group -mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 px-3 py-4 transition-colors hover:bg-muted sm:grid-cols-[11rem_1fr_auto]"
+              className="entry group grid-cols-[1fr_auto] wrap-anywhere hover:bg-muted sm:grid-cols-[12rem_1fr_auto]"
             >
-              <span className="col-span-2 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase sm:col-span-1 sm:pt-1">
+              <span className="col-span-2 label text-muted-foreground sm:col-span-1">
                 {formatDate(post.date)}
               </span>
               <span className="font-medium">{post.title}</span>
@@ -38,7 +38,7 @@ export function Section() {
           </li>
         ))}
         {posts.length === 0 && (
-          <li className="border-b py-4 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase">
+          <li className="border-b py-4 label text-muted-foreground">
             Nothing here yet
           </li>
         )}

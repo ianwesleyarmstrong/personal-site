@@ -2,7 +2,7 @@
 // Each job lists its roles newest first.
 export const profile = {
   name: 'Ian Wesley Armstrong',
-  location: 'New York City',
+  location: 'Brooklyn, NY',
   role: 'Software engineer',
   // In the order they feed into each other.
   interests: [
