@@ -6,9 +6,9 @@ export const profile = {
   role: 'Software engineer',
   // In the order they feed into each other.
   interests: [
-    { title: 'Infrastructure as code', body: 'Big systems outgrow manual setup. Code you can rebuild, review, and roll back.' },
-    { title: 'Data quality', body: 'Every model and decision inherits its data. Quality has to hold at every layer.' },
-    { title: 'AI research', body: 'RL environments, and the data feedback loops that improve them.' },
+    { title: 'Infrastructure as Code', body: 'Big systems outgrow manual setup. Code you can rebuild, review, and roll back.' },
+    { title: 'Data Quality', body: 'Every model and decision inherits its data. Quality has to hold at every layer.' },
+    { title: 'AI Research', body: 'RL environments, and the data feedback loops that improve them.' },
     { title: 'Observability', body: 'More moving parts, more ways to fail. Seeing inside infrastructure and agents shows why.' },
   ],
   links: [
