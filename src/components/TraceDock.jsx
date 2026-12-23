@@ -63,7 +63,7 @@ export function TraceDock({ open, onOpen, onClose }) {
   if (!open)
     return (
       <aside aria-label="Traces" className="fixed inset-y-0 left-0 z-30 flex w-10 flex-col border-r bg-background">
-        <div className="box-content flex h-14 shrink-0 items-center justify-center border-b">
+        <div className="box-content flex h-14 shrink-0 items-center border-b pl-1">
           <button
             type="button"
             onClick={onOpen}
@@ -101,17 +101,21 @@ export function TraceDock({ open, onOpen, onClose }) {
       style={width == null ? undefined : { width }}
     >
       {/* Same height as the site header (h-14 plus its 1px rule), so the rules line up. */}
-      <div className="box-content flex h-14 shrink-0 items-center justify-between border-b px-5">
-        <span className="font-mono text-[10px] tracking-[0.14em] text-foreground uppercase">Traces</span>
+      {/* Same height as the site header (h-14 plus its 1px rule), so the rules line up. The
+          toggle sits where it sits on the collapsed rail (4px in), so it never moves. */}
+      <div className="box-content flex h-14 shrink-0 items-center gap-3 border-b pl-1">
         <button
           type="button"
           onClick={onClose}
           aria-label="Hide traces"
+          aria-expanded
+          aria-controls="traces-drawer"
           title="Hide traces (Ctrl+B)"
           className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] transition-colors hover:border-foreground hover:text-foreground"
         >
           ‹
         </button>
+        <span className="font-mono text-[10px] tracking-[0.14em] text-foreground uppercase">Traces</span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6">
         <TraceView />
