@@ -13,12 +13,31 @@ export function About() {
         {profile.location}
       </p>
 
+      <h2 className="section-label datum mt-8">Now</h2>
+      <div className="border-y py-4">
+        {profile.now.map((line, i) => (
+          <p key={line} className={i === 0 ? 'font-medium' : 'mt-1 text-muted-foreground'}>
+            {line}
+          </p>
+        ))}
+      </div>
+
       <h2 className="section-label datum mt-8">Interested in</h2>
       <ul className="border-t">
         {profile.interests.map((interest) => (
           <li key={interest.title} className="entry border-b sm:grid-cols-[12rem_1fr]">
             <span className="font-medium">{interest.title}</span>
             {interest.body && <span className="text-muted-foreground">{interest.body}</span>}
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="section-label datum mt-8">Stack</h2>
+      <ul className="border-t">
+        {profile.stack.map((row) => (
+          <li key={row.area} className="entry border-b sm:grid-cols-[12rem_1fr]">
+            <span className="font-medium">{row.area}</span>
+            <span className="text-muted-foreground">{row.tools}</span>
           </li>
         ))}
       </ul>
@@ -30,16 +49,6 @@ export function About() {
             <span className="font-medium">{e.school}</span>
             <span className="text-muted-foreground">{e.detail}</span>
             <span className="label font-normal text-muted-foreground sm:text-right">{e.years}</span>
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="section-label datum mt-8">Colophon</h2>
-      <ul className="border-t">
-        {profile.colophon.map((c) => (
-          <li key={c.title} className="entry border-b sm:grid-cols-[12rem_1fr]">
-            <span className="font-medium">{c.title}</span>
-            <span className="text-muted-foreground">{c.body}</span>
           </li>
         ))}
       </ul>
