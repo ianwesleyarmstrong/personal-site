@@ -70,7 +70,7 @@ export function TraceDock({ open, onOpen, onClose }) {
             aria-label="Show traces"
             aria-expanded={false}
             aria-controls="traces-drawer"
-            title="Show traces"
+            title="Show traces (Ctrl+B)"
             className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
           >
             ›
@@ -107,7 +107,7 @@ export function TraceDock({ open, onOpen, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Hide traces"
-          title="Hide traces"
+          title="Hide traces (Ctrl+B)"
           className="flex size-8 items-center justify-center border border-foreground/25 font-mono text-[13px] transition-colors hover:border-foreground hover:text-foreground"
         >
           ‹

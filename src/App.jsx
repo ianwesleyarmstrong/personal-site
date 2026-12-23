@@ -50,6 +50,25 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [pathname])
 
+  // Ctrl+B toggles the trace sidebar, as in an editor.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'b') return
+      if (e.target.closest?.('input, textarea, [contenteditable="true"]')) return
+      e.preventDefault()
+      setTracesOpen((open) => {
+        try {
+          localStorage.setItem('traces-open', open ? '0' : '1')
+        } catch {
+          // Storage can be blocked; the choice lasts for this visit.
+        }
+        return !open
+      })
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+
   // Trace: the page load once, then one span group per route change.
   useLayoutEffect(() => {
     const commit = performance.now()
