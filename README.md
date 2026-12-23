@@ -10,7 +10,7 @@ npm run build  # outputs dist/
 
 - Content (name, location, links, jobs): `src/profile.js`
 - Tabs: "Work", "About" (from `src/profile.js`), plus each entry in `src/sections.js`
-- Posts: one Markdown file per post in `src/content/<tab>/`, for example `src/content/writing/first-post.md`:
+- Posts: one Markdown file per post in `src/content/<tab>/`, for example `src/content/ramblings/first-post.md`:
 
   ```md
   ---
@@ -24,4 +24,4 @@ npm run build  # outputs dist/
   Add `draft: true` to show a post only in `npm run dev`.
 - Career timeline: `src/components/Timeline.jsx` · palette (cool paper and ink, navy accent; deep navy dark mode): `src/index.css`
 
-The site uses real URL paths (`/writing/first-post`). The host must send unknown paths to `index.html`; Netlify, Vercel and Cloudflare Pages can do this with one rewrite rule.
+The site uses real URL paths (`/ramblings/first-post`). The host must send unknown paths to `index.html`; Netlify, Vercel and Cloudflare Pages can do this with one rewrite rule.
