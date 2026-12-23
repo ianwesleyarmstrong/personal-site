@@ -9,8 +9,7 @@ export const profile = {
     'The environments, the infrastructure they run on, the data they produce, and the tooling to see inside them.',
   ],
   stack: [
-    { area: 'Languages', tools: 'Python, Go, TypeScript, SQL' },
-    { area: 'Frontend', tools: 'React' },
+    { area: 'Languages', tools: 'Python, Go, TypeScript (React), SQL' },
     { area: 'Infrastructure', tools: 'Kubernetes, OpenTofu / Terraform, Argo CD, AWS' },
     { area: 'Data', tools: 'Postgres, ClickHouse, Iceberg' },
     { area: 'Observability', tools: 'Prometheus, Grafana, OpenTelemetry, Loki, Tempo' },
