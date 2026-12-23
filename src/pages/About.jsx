@@ -19,8 +19,9 @@ export function About() {
       <h2 className={`mt-16 mb-4 ${label}`}>Interested in</h2>
       <ul className="border-t">
         {profile.interests.map((interest) => (
-          <li key={interest} className="border-b py-4 text-lg font-medium">
-            {interest}
+          <li key={interest.title} className="grid gap-x-6 gap-y-1 border-b py-5 sm:grid-cols-[14rem_1fr]">
+            <span className="text-lg font-medium">{interest.title}</span>
+            <span className="text-muted-foreground sm:pt-0.5">{interest.body}</span>
           </li>
         ))}
       </ul>
