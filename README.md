@@ -24,4 +24,8 @@ npm run build  # outputs dist/
   Add `draft: true` to show a post only in `npm run dev`.
 - Career timeline: `src/components/Timeline.jsx` · palette (cool paper and ink, navy accent; deep navy dark mode): `src/index.css`
 
-The site uses real URL paths (`/ramblings/first-post`). The host must send unknown paths to `index.html`; Netlify, Vercel and Cloudflare Pages can do this with one rewrite rule.
+## Deploy
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages at `https://<user>.github.io/<repo>/`. In the repo's Settings → Pages, set Source to "GitHub Actions" once.
+
+The site uses real URL paths (`/ramblings/first-post`). The workflow copies `index.html` to `404.html` so those paths load on Pages.
