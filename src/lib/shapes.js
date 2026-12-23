@@ -28,6 +28,8 @@ const unit = {
   medallion: circle(50, 50, 9) + ring(8, 22, 5.5) + ring(16, 36, 2.4, Math.PI / 16),
   bandana: ring(20, 38, 2.6) + circle(50, 50, 4) + ring(4, 10, 4, Math.PI / 4),
   fan: circle(0, 0, 46) + circle(0, 0, 36) + circle(0, 0, 26) + circle(0, 0, 16),
+  // Blazer button: a disc with a rim and four thread holes.
+  button: circle(50, 50, 24) + circle(50, 50, 19) + circle(50, 50, 16.5) + circle(44, 44, 3) + circle(56, 44, 3) + circle(44, 56, 3) + circle(56, 56, 3),
 }
 
 // Paths are in TILE units; scale them with an SVG transform, never by rewriting numbers (arc flags must stay 0/1).

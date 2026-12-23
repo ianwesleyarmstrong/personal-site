@@ -45,7 +45,7 @@ export default function App() {
                 {NOW.title} · {NOW.company}
               </p>
             )}
-            <h1 className="text-5xl leading-[1.15] font-medium tracking-tight sm:text-7xl">{name}</h1>
+            <h1 className="text-5xl leading-[1.15] tracking-tight sm:text-6xl">{name}</h1>
           </div>
         </section>
 
@@ -64,8 +64,8 @@ export default function App() {
                 data-active={active === role.id}
               >
                 <div>
-                  <p className="font-medium">{role.title}</p>
-                  <p className="text-sm text-muted-foreground">{role.company}</p>
+                  <p>{role.title}</p>
+                  <p className="text-sm text-muted-foreground italic">{role.company}</p>
                 </div>
                 <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                   {role.start} – {role.end}

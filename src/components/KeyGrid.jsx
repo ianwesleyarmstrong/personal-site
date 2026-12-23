@@ -3,52 +3,29 @@ import { useEffect, useRef } from 'react'
 import { TILE as S, TILE_RADIUS, shapes } from '@/lib/shapes'
 
 const COLS = 10
-const ROWS = 3
-// The SVG scales as one picture (viewBox), so nothing reflows on resize.
 const GAP = 5
-const KINDS = ['blank', 'blank', 'repp', 'reppWide', 'reppPair', 'paisley', 'medallion', 'bandana', 'fan']
 
-// Mostly plain and navy squares; burgundy and forest show up like a tie or a bandana, brass now and then.
-function roll(key, rand) {
-  const p = rand()
-  key.fill = p < 0.1 ? 'var(--burgundy)' : p < 0.15 ? 'var(--forest)' : p < 0.42 ? 'var(--tile-strong)' : 'var(--tile)'
-  const q = rand()
-  key.mark = key.fill === 'var(--tile)' ? (q < 0.1 ? 'var(--burgundy)' : 'var(--tile-mark)') : q < 0.12 ? 'var(--brass)' : 'var(--on-tile)'
-  key.kind = KINDS[Math.floor(rand() * KINDS.length)]
-  key.turn = (key.turn ?? 0) + 90 * (1 + Math.floor(rand() * 3))
-}
+// One motif per row: ties, bandanas, blazer buttons. Grounds step through each row's colors in a fixed rhythm.
+const ROWS = [
+  { shape: 'repp', grounds: ['var(--tile-strong)', 'var(--burgundy)', 'var(--tile)', 'var(--forest)'] },
+  { shape: 'medallion', grounds: ['var(--tile)', 'var(--tile-strong)', 'var(--tile)', 'var(--burgundy)'] },
+  { shape: 'button', grounds: ['var(--tile-strong)', 'var(--tile)', 'var(--tile-strong)', 'var(--forest)'] },
+]
+
+const markOn = (row, ground) =>
+  ground === 'var(--tile)' ? 'var(--tile-mark)' : row.shape === 'button' ? 'var(--brass)' : 'var(--on-tile)'
 
 const scaled = (k) => `translate(${S / 2},${S / 2}) scale(${k}) translate(${-S / 2},${-S / 2})`
 
-// A fixed panel of keys, grilles and dials. The starting layout is seeded, so every visit and width looks the same.
+// A fixed 10×3 panel that scales as one picture, so nothing reflows on resize.
 export function KeyGrid() {
   const ref = useRef(null)
 
   useEffect(() => {
     const svg = d3.select(ref.current)
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const seeded = d3.randomLcg(0.42)
-    const keys = d3.range(COLS * ROWS).map((i) => ({ c: i % COLS, r: Math.floor(i / COLS) }))
-    keys.forEach((k) => roll(k, seeded))
-
-    function press(node, key) {
-      roll(key, Math.random)
-      const inner = d3.select(node).select('g')
-      inner
-        .transition()
-        .duration(140)
-        .ease(d3.easeCubicIn)
-        .attr('transform', scaled(0.9))
-        .on('end', () => {
-          inner.select('rect').style('fill', key.fill)
-          inner.select('path').attr('d', shapes[key.kind]).style('fill', key.mark)
-        })
-        .transition()
-        .duration(380)
-        .ease(d3.easeBackOut)
-        .attr('transform', scaled(1))
-      inner.select('path').transition().duration(520).attr('transform', `rotate(${key.turn} ${S / 2} ${S / 2})`)
-    }
+    const keys = ROWS.flatMap((row, r) => d3.range(COLS).map((c) => ({ row, r, c, step: (c + r) % row.grounds.length })))
+    const ground = (d) => d.row.grounds[d.step]
 
     svg
       .append('defs')
@@ -60,6 +37,26 @@ export function KeyGrid() {
       .attr('width', S - GAP * 2)
       .attr('height', S - GAP * 2)
       .attr('rx', TILE_RADIUS)
+
+    // Pressing a square steps it to the next ground in its row.
+    function press(node, d) {
+      d.step = (d.step + 1) % d.row.grounds.length
+      const inner = d3.select(node).select('g')
+      inner
+        .transition()
+        .duration(140)
+        .ease(d3.easeCubicIn)
+        .attr('transform', scaled(0.9))
+        .on('end', () => {
+          inner.select('rect').style('fill', ground(d))
+          inner.select('path').style('fill', markOn(d.row, ground(d)))
+        })
+        .transition()
+        .duration(380)
+        .ease(d3.easeBackOut)
+        .attr('transform', scaled(1))
+    }
+
     const g = svg
       .selectAll('g.key')
       .data(keys)
@@ -77,14 +74,13 @@ export function KeyGrid() {
       .attr('width', S - GAP * 2)
       .attr('height', S - GAP * 2)
       .attr('rx', TILE_RADIUS)
-      .style('fill', (d) => d.fill)
+      .style('fill', ground)
     inner
       .append('path')
       .attr('fill-rule', 'evenodd')
-      .attr('d', (d) => shapes[d.kind])
+      .attr('d', (d) => shapes[d.row.shape])
       .attr('clip-path', 'url(#key-clip)')
-      .attr('transform', (d) => `rotate(${d.turn} ${S / 2} ${S / 2})`)
-      .style('fill', (d) => d.mark)
+      .style('fill', (d) => markOn(d.row, ground(d)))
 
     if (!calm) {
       inner
@@ -99,10 +95,9 @@ export function KeyGrid() {
     const tick = calm
       ? null
       : d3.interval(() => {
-          const nodes = g.nodes()
-          const i = Math.floor(Math.random() * nodes.length)
-          press(nodes[i], keys[i])
-        }, 2000)
+          const i = Math.floor(Math.random() * keys.length)
+          press(g.nodes()[i], keys[i])
+        }, 2500)
 
     return () => {
       tick?.stop()
@@ -113,7 +108,7 @@ export function KeyGrid() {
   return (
     <svg
       ref={ref}
-      viewBox={`0 0 ${COLS * S} ${ROWS * S}`}
+      viewBox={`0 0 ${COLS * S} ${ROWS.length * S}`}
       aria-hidden
       className="-mx-[0.4%] block h-auto w-[100.8%]"
     />

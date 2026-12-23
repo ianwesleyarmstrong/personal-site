@@ -1,13 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter-tight";
+@import "@fontsource/libre-caslon-text/400.css";
+@import "@fontsource/libre-caslon-text/400-italic.css";
+@import "@fontsource/libre-caslon-text/700.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, sans-serif;
+    --font-sans: 'Libre Caslon Text', 'Iowan Old Style', Georgia, serif;
     --color-burgundy: var(--burgundy);
     --color-forest: var(--forest);
     --color-brass: var(--brass);
