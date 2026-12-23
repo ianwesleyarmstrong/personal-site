@@ -3,6 +3,8 @@
 export const profile = {
   name: 'Ian Wesley Armstrong',
   location: 'New York City',
+  role: 'Software engineer',
+  interests: ['Machine learning', 'Reinforcement learning', 'Data infrastructure', 'Infrastructure as code'],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },

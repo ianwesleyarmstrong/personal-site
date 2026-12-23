@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router'
 import { TabKeys } from '@/components/TabKeys'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { About } from '@/pages/About'
 import { Home } from '@/pages/Home'
 import { NotFound } from '@/pages/NotFound'
 import { Post } from '@/pages/Post'
@@ -11,7 +12,10 @@ import { profile } from '@/profile.js'
 import { sections } from '@/sections'
 
 const YEAR = new Date().getFullYear()
-const TABS = [{ to: '/', label: 'Work', end: true }, ...sections.map((s) => ({ to: `/${s.slug}`, label: s.label }))]
+const TABS = [
+  { to: '/', label: 'Work', end: true },
+  { to: '/about', label: 'About' },
+  ...sections.map((s) => ({ to: `/${s.slug}`, label: s.label }))]
 
 export default function App() {
   const { pathname } = useLocation()
@@ -32,6 +36,7 @@ export default function App() {
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
             <Route path="/:section" element={<Section />} />
             <Route path="/:section/:slug" element={<Post />} />
             <Route path="*" element={<NotFound />} />
