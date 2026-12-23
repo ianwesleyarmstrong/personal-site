@@ -2,8 +2,6 @@
 // Each job lists its roles newest first.
 export const profile = {
   name: 'Ian Wesley Armstrong',
-  tagline: 'AI and data engineer.',
-  bio: '',
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },

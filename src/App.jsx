@@ -11,7 +11,6 @@ import { roles } from '@/lib/career'
 import { profile } from '@/profile.js'
 
 const YEAR = new Date().getFullYear()
-const YEARS = Math.floor((Date.now() - roles.at(-1).from) / (365.25 * 864e5))
 const NOW = roles.find((r) => r.current)
 const INITIALS = profile.name
   .split(' ')
@@ -21,7 +20,7 @@ const INITIALS = profile.name
 
 export default function App() {
   const [active, setActive] = useState(null)
-  const { name, tagline, links } = profile
+  const { name, links } = profile
 
   return (
     <TooltipProvider>
@@ -58,17 +57,12 @@ export default function App() {
               </Badge>
             )}
             <h1 className="text-5xl font-semibold tracking-tighter sm:text-7xl">{name}</h1>
-            <p className="mt-3 text-lg text-muted-foreground">{tagline}</p>
           </div>
-          <span className="absolute right-6 bottom-10 hidden font-mono text-xs text-muted-foreground/70 sm:block">
-            move your cursor ↖
-          </span>
         </section>
 
         <section className="py-16">
-          <div className="mb-6 flex items-baseline justify-between">
+          <div className="mb-6">
             <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Experience</h2>
-            <span className="font-mono text-xs text-muted-foreground">{YEARS}+ years</span>
           </div>
 
           <Card>
@@ -98,11 +92,10 @@ export default function App() {
           </ul>
         </section>
 
-        <footer className="flex justify-between border-t py-8 font-mono text-xs text-muted-foreground">
+        <footer className="border-t py-8 font-mono text-xs text-muted-foreground">
           <span>
             © {YEAR} {name}
           </span>
-          <span>react · shadcn/ui · d3</span>
         </footer>
       </div>
     </TooltipProvider>
