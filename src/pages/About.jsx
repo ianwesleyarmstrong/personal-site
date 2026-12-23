@@ -14,7 +14,7 @@ export function About() {
       </p>
 
       <h2 className="section-label datum mt-8">Now</h2>
-      <div className="border-y py-4">
+      <div className="pb-3">
         {profile.now.map((line, i) => (
           <p key={line} className={i === 0 ? 'font-medium' : 'mt-1 text-muted-foreground'}>
             {line}
@@ -23,9 +23,9 @@ export function About() {
       </div>
 
       <h2 className="section-label datum mt-8">Interested in</h2>
-      <ul className="border-t">
+      <ul className="divide-y">
         {profile.interests.map((interest) => (
-          <li key={interest.title} className="entry border-b sm:grid-cols-[12rem_1fr]">
+          <li key={interest.title} className="entry sm:grid-cols-[12rem_1fr]">
             <span className="font-medium">{interest.title}</span>
             {interest.body && <span className="text-muted-foreground">{interest.body}</span>}
           </li>
@@ -33,9 +33,9 @@ export function About() {
       </ul>
 
       <h2 className="section-label datum mt-8">Stack</h2>
-      <ul className="border-t">
+      <ul className="divide-y">
         {profile.stack.map((row) => (
-          <li key={row.area} className="entry border-b sm:grid-cols-[12rem_1fr]">
+          <li key={row.area} className="entry sm:grid-cols-[12rem_1fr]">
             <span className="font-medium">{row.area}</span>
             <span className="text-muted-foreground">{row.tools}</span>
           </li>
@@ -43,9 +43,9 @@ export function About() {
       </ul>
 
       <h2 className="section-label datum mt-8">Education</h2>
-      <ul className="border-t">
+      <ul className="divide-y">
         {profile.education.map((e) => (
-          <li key={e.school} className="entry border-b sm:grid-cols-[12rem_1fr_auto]">
+          <li key={e.school} className="entry sm:grid-cols-[12rem_1fr_auto]">
             <span className="font-medium">{e.school}</span>
             <span className="text-muted-foreground">{e.detail}</span>
             <span className="label font-normal text-muted-foreground sm:text-right">{e.years}</span>
@@ -54,9 +54,9 @@ export function About() {
       </ul>
 
       <h2 className="section-label datum mt-8">Elsewhere</h2>
-      <ul className="border-t">
+      <ul className="divide-y">
         {profile.links.map((link) => (
-          <li key={link.label} className="border-b">
+          <li key={link.label}>
             <a
               href={link.href}
               target="_blank"

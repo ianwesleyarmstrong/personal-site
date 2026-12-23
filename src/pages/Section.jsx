@@ -17,9 +17,9 @@ export function Section() {
   return (
     <section className="page">
       <h1 className="title">{section.label}</h1>
-      <ul className="datum mt-8">
+      <ul className="datum mt-8 divide-y">
         {posts.map((post) => (
-          <li key={post.slug} className="border-b">
+          <li key={post.slug}>
             <Link
               to={`/${section.slug}/${post.slug}`}
               className="entry group grid-cols-[1fr_auto] wrap-anywhere hover:bg-muted sm:grid-cols-[12rem_1fr_auto]"
@@ -38,7 +38,7 @@ export function Section() {
           </li>
         ))}
         {posts.length === 0 && (
-          <li className="border-b py-4 label text-muted-foreground">
+          <li className="py-4 label text-muted-foreground">
             Nothing here yet
           </li>
         )}
