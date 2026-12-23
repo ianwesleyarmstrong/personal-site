@@ -15,7 +15,7 @@ export function Section() {
   const posts = postsIn(section.slug)
 
   return (
-    <section className="pt-20 pb-20 sm:pt-28">
+    <section className="pt-10 pb-20 sm:pt-14">
       <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{section.label}</h1>
       <ul className="mt-12 border-t">
         {posts.map((post) => (

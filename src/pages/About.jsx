@@ -9,7 +9,7 @@ export function About() {
   }, [])
 
   return (
-    <section className="pt-20 pb-20 sm:pt-28">
+    <section className="pt-10 pb-20 sm:pt-14">
       <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">About</h1>
       <p className="mt-6 flex items-center gap-3 text-xl sm:text-2xl">
         <span className="size-2 shrink-0 bg-signal" />

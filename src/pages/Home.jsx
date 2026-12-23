@@ -13,7 +13,7 @@ export function Home() {
 
   return (
     <>
-      <section className="pt-20 pb-16 sm:pt-28">
+      <section className="pt-10 pb-12 sm:pt-14">
         <h1 className="text-5xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-7xl">{profile.name}</h1>
         {NOW && (
           <p className="mt-6 flex items-center gap-3 text-muted-foreground">
