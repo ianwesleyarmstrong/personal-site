@@ -1,4 +1,7 @@
 import * as d3 from 'd3'
+// d3 is marked side-effect free, so the build drops the patch that adds
+// selection.transition/.interrupt. Import it directly to keep it.
+import 'd3-transition'
 import { useEffect, useRef, useState } from 'react'
 import { blockFill, companies, roles } from '@/lib/career'
 
