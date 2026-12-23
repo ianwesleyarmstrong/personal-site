@@ -18,7 +18,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # The repo uses SHA-256 object IDs, which actions/checkout cannot fetch.
+      - name: Check out
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth=1 "https://github.com/${{ github.repository }}.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 22
