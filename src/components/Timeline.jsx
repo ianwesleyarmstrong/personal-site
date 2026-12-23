@@ -4,17 +4,19 @@ import { blockFill, companies, roles } from '@/lib/career'
 
 const ROW = 32
 const GAP = 8
-const AXIS = 28
+const TOP = 22 // room for the NOW needle's label
+const AXIS = 30
 // Most recent company on the top row.
 const rows = [...companies].reverse()
 
-// Career as blocks: one row per company, one block per role, width = time in the role.
+// Career as blocks on a tuning scale: one row per company, one block per role, width = time in the role.
 export function Timeline({ active, onActive }) {
   const ref = useRef(null)
   const [width, setWidth] = useState(0)
   const drawn = useRef(false)
   const bodyHeight = rows.length * (ROW + GAP) - GAP
-  const height = bodyHeight + AXIS
+  const base = bodyHeight + GAP // y of the scale's baseline
+  const height = TOP + base + AXIS
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
@@ -29,15 +31,25 @@ export function Timeline({ active, onActive }) {
       .scaleTime()
       .domain([d3.min(roles, (d) => d.from), d3.max(roles, (d) => d.to)])
       .range([0, width])
-    const y = d3
-      .scaleBand()
-      .domain(rows)
-      .range([0, bodyHeight + GAP])
-      .paddingInner(GAP / (ROW + GAP))
+    const y = d3.scaleBand().domain(rows).range([0, base]).paddingInner(GAP / (ROW + GAP))
     const bh = y.bandwidth()
     const blockWidth = (d) => Math.max(bh * 0.5, x(d.to) - x(d.from) - 2)
     // Short blocks near the end keep their minimum width without running past the chart.
     const blockX = (d) => Math.min(x(d.from), width - blockWidth(d))
+    const years = x.ticks(d3.timeYear.every(1))
+    const months = x.ticks(d3.timeMonth.every(1))
+
+    // Year grid behind the blocks.
+    svg
+      .select('.grid')
+      .selectAll('line')
+      .data(years)
+      .join('line')
+      .attr('x1', (d) => Math.round(x(d)) + 0.5)
+      .attr('x2', (d) => Math.round(x(d)) + 0.5)
+      .attr('y1', 0)
+      .attr('y2', base)
+      .attr('class', 'stroke-border')
 
     const blocks = svg
       .select('.blocks')
@@ -65,40 +77,59 @@ export function Timeline({ active, onActive }) {
     if (intro) {
       rects
         .transition()
-        .delay((_, i) => i * 140)
-        .duration(700)
+        .delay((_, i) => i * 120)
+        .duration(650)
         .ease(d3.easeCubicOut)
         .attr('width', blockWidth)
     } else rects.attr('width', blockWidth)
 
-    const years = x.ticks(d3.timeYear.every(1))
-    svg
-      .select('.axis')
+    // The scale: a baseline, a short tick per month, a long tick and a label per year.
+    const axis = svg.select('.axis')
+    axis
+      .selectAll('path')
+      .data([0])
+      .join('path')
+      .attr('d', `M0,${base + 0.5}H${width}`)
+      .attr('class', 'stroke-foreground/40')
+    axis
+      .selectAll('line')
+      .data(months)
+      .join('line')
+      .attr('x1', (d) => Math.round(x(d)) + 0.5)
+      .attr('x2', (d) => Math.round(x(d)) + 0.5)
+      .attr('y1', base)
+      .attr('y2', (d) => base + (d.getMonth() === 0 ? 9 : 4))
+      .attr('class', (d) => (d.getMonth() === 0 ? 'stroke-foreground/60' : 'stroke-foreground/25'))
+    axis
       .selectAll('text')
       .data(years)
       .join('text')
       .attr('x', (d) => x(d) + 4)
-      .attr('y', bodyHeight + GAP + 16)
-      .attr('class', 'fill-muted-foreground text-[11px] tabular-nums')
+      .attr('y', base + 21)
+      .attr('class', 'fill-muted-foreground font-mono text-[10px] tracking-[0.06em]')
       .text(d3.timeFormat('%Y'))
-    svg
-      .select('.axis')
+
+    // NOW needle at the right edge of the scale.
+    const now = svg.select('.now')
+    now
       .selectAll('line')
-      .data(years)
-      .join('line')
-      .attr('x1', (d) => x(d))
-      .attr('x2', (d) => x(d))
-      .attr('y1', bodyHeight + GAP)
-      .attr('y2', bodyHeight + GAP + 5)
-      .attr('class', 'stroke-muted-foreground')
-    svg
-      .select('.axis')
-      .selectAll('path')
       .data([0])
-      .join('path')
-      .attr('d', `M0,${bodyHeight + GAP}H${width}`)
-      .attr('class', 'stroke-border')
-  }, [width, bodyHeight, onActive])
+      .join('line')
+      .attr('x1', width - 0.5)
+      .attr('x2', width - 0.5)
+      .attr('y1', -TOP + 4)
+      .attr('y2', base + 9)
+      .style('stroke', 'var(--signal)')
+    now
+      .selectAll('text')
+      .data([0])
+      .join('text')
+      .attr('x', width - 6)
+      .attr('y', -TOP + 12)
+      .attr('text-anchor', 'end')
+      .attr('class', 'fill-foreground font-mono text-[10px] tracking-[0.14em]')
+      .text('NOW')
+  }, [width, base, onActive])
 
   useEffect(() => {
     d3.select(ref.current)
@@ -109,8 +140,12 @@ export function Timeline({ active, onActive }) {
   return (
     <div ref={ref} className="w-full">
       <svg width={width} height={height} className="block overflow-visible" role="img" aria-label="Career timeline">
-        <g className="blocks" />
-        <g className="axis" />
+        <g transform={`translate(0,${TOP})`}>
+          <g className="grid" />
+          <g className="blocks" />
+          <g className="axis" />
+          <g className="now" />
+        </g>
       </svg>
     </div>
   )

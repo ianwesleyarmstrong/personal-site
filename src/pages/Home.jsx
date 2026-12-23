@@ -24,7 +24,7 @@ export function Home() {
       </section>
 
       <section className="border-t pt-10 pb-20">
-        <h2 className="mb-10 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">Experience</h2>
+        <h2 className="mb-8 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">Experience</h2>
 
         <Timeline active={active} onActive={setActive} />
 
@@ -37,8 +37,8 @@ export function Home() {
               data-active={active === role.id}
               className="-mx-3 grid grid-cols-1 gap-x-6 gap-y-0.5 border-b px-3 py-4 transition-colors data-[active=true]:bg-muted sm:grid-cols-[11rem_1fr]"
             >
-              <span className="text-sm text-muted-foreground tabular-nums sm:pt-px">
-                {role.start} – {role.end}
+              <span className="font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase sm:pt-1">
+                {role.start} — {role.end}
               </span>
               <span>
                 <span className="font-medium">{role.title}</span>

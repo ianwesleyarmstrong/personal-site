@@ -22,14 +22,26 @@ export function Section() {
           <li key={post.slug} className="border-b">
             <Link
               to={`/${section.slug}/${post.slug}`}
-              className="-mx-3 grid grid-cols-1 gap-x-6 gap-y-0.5 px-3 py-4 transition-colors hover:bg-muted sm:grid-cols-[11rem_1fr]"
+              className="group -mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 px-3 py-4 transition-colors hover:bg-muted sm:grid-cols-[11rem_1fr_auto]"
             >
-              <span className="text-sm text-muted-foreground tabular-nums sm:pt-px">{formatDate(post.date)}</span>
+              <span className="col-span-2 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase sm:col-span-1 sm:pt-1">
+                {formatDate(post.date)}
+              </span>
               <span className="font-medium">{post.title}</span>
+              <span
+                aria-hidden
+                className="-translate-x-1 text-muted-foreground opacity-0 transition-[opacity,translate] group-hover:translate-x-0 group-hover:opacity-100"
+              >
+                →
+              </span>
             </Link>
           </li>
         ))}
-        {posts.length === 0 && <li className="border-b py-4 text-muted-foreground">Nothing here yet.</li>}
+        {posts.length === 0 && (
+          <li className="border-b py-4 font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase">
+            Nothing here yet
+          </li>
+        )}
       </ul>
     </section>
   )
