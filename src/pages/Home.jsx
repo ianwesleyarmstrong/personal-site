@@ -8,7 +8,7 @@ const NOW = roles.find((r) => r.current)
 export function Home() {
   const [active, setActive] = useState(null)
   useEffect(() => {
-    document.title = profile.name
+    document.title = `Work · ${profile.name}`
   }, [])
 
   return (

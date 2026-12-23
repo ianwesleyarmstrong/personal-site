@@ -3,7 +3,7 @@ import { profile } from '@/profile.js'
 
 export function About() {
   useEffect(() => {
-    document.title = `About · ${profile.name}`
+    document.title = profile.name
   }, [])
 
   return (

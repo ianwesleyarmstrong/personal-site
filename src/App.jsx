@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { TabKeys } from '@/components/TabKeys'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TraceDock } from '@/components/TraceDock'
@@ -15,8 +15,8 @@ import { sections } from '@/sections'
 
 const YEAR = new Date().getFullYear()
 const TABS = [
-  { to: '/', label: 'Work', end: true },
-  { to: '/about', label: 'About' },
+  { to: '/', label: 'About', end: true },
+  { to: '/work', label: 'Work' },
   ...sections.map((s) => ({ to: `/${s.slug}`, label: s.label }))]
 
 // Traces start open where there is a margin for them (xl), unless the viewer chose otherwise.
@@ -98,8 +98,10 @@ export default function App() {
 
         <main className="sheet flex-1">
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
+            <Route path="/" element={<About />} />
+            <Route path="/work" element={<Home />} />
+            {/* About used to live here; keep old links working. */}
+            <Route path="/about" element={<Navigate to="/" replace />} />
             <Route path="/:section" element={<Section />} />
             <Route path="/:section/:slug" element={<Post />} />
             <Route path="*" element={<NotFound />} />
