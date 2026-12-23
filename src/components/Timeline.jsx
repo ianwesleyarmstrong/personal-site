@@ -1,24 +1,18 @@
 import * as d3 from 'd3'
 import { useEffect, useRef, useState } from 'react'
-import { companies, roles } from '@/lib/career'
+import { companies, lookFor, roles } from '@/lib/career'
+import { shapes } from '@/lib/shapes'
 
-const ROW = 44
-const BAR = 10
+const ROW = 40
+const GAP = 8
 const AXIS = 28
 
-const barClass = (d, active) =>
-  'cursor-pointer transition-[fill] duration-200 ' +
-  (active ? (d.id === active ? 'fill-brand' : 'fill-foreground/15') : d.current ? 'fill-brand' : 'fill-foreground/35')
-
-const labelClass = (company, active) =>
-  'font-mono text-[11px] transition-[fill] duration-200 ' +
-  (active?.startsWith(`${company}:`) ? 'fill-foreground' : 'fill-muted-foreground')
-
-// Career as a Gantt chart: one row per company, one bar per role.
+// Career as blocks: one row per company, one block per role, width = time in the role.
 export function Timeline({ active, onActive }) {
   const ref = useRef(null)
   const [width, setWidth] = useState(0)
-  const height = companies.length * ROW + AXIS
+  const bodyHeight = companies.length * (ROW + GAP) - GAP
+  const height = bodyHeight + AXIS
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
@@ -31,78 +25,89 @@ export function Timeline({ active, onActive }) {
     const svg = d3.select(ref.current).select('svg')
     const x = d3
       .scaleTime()
-      .domain([d3.timeMonth.offset(d3.min(roles, (d) => d.from), -1), d3.max(roles, (d) => d.to)])
-      .range([0, width - 6])
-    const y = d3.scaleBand().domain(companies).range([0, companies.length * ROW])
-    const barY = (d) => y(d.company) + ROW - BAR - 8
+      .domain([d3.min(roles, (d) => d.from), d3.max(roles, (d) => d.to)])
+      .range([0, width])
+    const y = d3
+      .scaleBand()
+      .domain(companies)
+      .range([0, bodyHeight + GAP])
+      .paddingInner(GAP / (ROW + GAP))
+    const bh = y.bandwidth()
+    const blockWidth = (d) => Math.max(bh * 0.5, x(d.to) - x(d.from) - 3)
+    // Short blocks near the end keep their minimum width without running past the chart.
+    const blockX = (d) => Math.min(x(d.from), width - blockWidth(d))
 
-    svg
-      .select('.grid')
-      .selectAll('line')
-      .data(x.ticks(d3.timeYear.every(1)))
-      .join('line')
-      .attr('x1', x)
-      .attr('x2', x)
-      .attr('y1', 0)
-      .attr('y2', companies.length * ROW)
-      .attr('class', 'stroke-border')
-      .attr('stroke-dasharray', '2 4')
-
-    svg
-      .select('.axis')
-      .attr('transform', `translate(0,${companies.length * ROW + 16})`)
-      .call(d3.axisBottom(x).ticks(d3.timeYear.every(1)).tickFormat(d3.timeFormat('%Y')).tickSize(0))
-      .call((g) => g.select('.domain').remove())
-      .selectAll('text')
-      .attr('class', 'fill-muted-foreground font-mono text-[10px]')
-
-    svg
-      .select('.labels')
-      .selectAll('text')
-      .data(companies)
-      .join('text')
-      .each(function (c) {
-        // Labels near the right edge hang left from the end of the company's span.
-        const span = roles.filter((r) => r.company === c)
-        const start = x(d3.min(span, (r) => r.from))
-        const nearEnd = start > x.range()[1] * 0.8
-        d3.select(this)
-          .attr('x', nearEnd ? x(d3.max(span, (r) => r.to)) : start)
-          .attr('text-anchor', nearEnd ? 'end' : 'start')
-      })
-      .attr('y', (c) => y(c) + 16)
-      .text((c) => c)
-
-    svg
-      .select('.bars')
-      .selectAll('rect')
+    const blocks = svg
+      .select('.blocks')
+      .selectAll('g')
       .data(roles, (d) => d.id)
-      .join((enter) => enter.append('rect').attr('width', 0))
-      .attr('x', (d) => x(d.from))
-      .attr('y', barY)
-      .attr('height', BAR)
-      .attr('rx', BAR / 2)
+      .join((enter) => {
+        const g = enter.append('g')
+        g.append('rect').attr('width', 0)
+        g.append('path').attr('opacity', 0)
+        return g
+      })
+      .attr('class', 'cursor-pointer transition-opacity duration-150')
       .on('pointerenter', (_, d) => onActive(d.id))
       .on('pointerleave', () => onActive(null))
+
+    blocks
+      .select('rect')
+      .attr('x', blockX)
+      .attr('y', (d) => y(d.company))
+      .attr('height', bh)
+      .attr('rx', 6)
+      .style('fill', (d) => lookFor(d.company).fill)
       .transition()
-      .duration(900)
-      .delay((_, i) => (roles.length - i) * 110)
+      .delay((_, i) => (roles.length - 1 - i) * 140)
+      .duration(700)
       .ease(d3.easeCubicOut)
-      .attr('width', (d) => Math.max(BAR, x(d.to) - x(d.from) - 3))
-  }, [width, onActive])
+      .attr('width', blockWidth)
+
+    const markSize = bh * 0.8
+    blocks
+      .select('path')
+      .attr('fill-rule', 'evenodd')
+      .attr('d', (d) => shapes[lookFor(d.company).shape](markSize))
+      .attr('transform', (d) => `translate(${blockX(d) + bh * 0.1},${y(d.company) + bh * 0.1})`)
+      .style('fill', (d) => lookFor(d.company).mark)
+      .transition()
+      .delay((_, i) => 400 + (roles.length - 1 - i) * 140)
+      .duration(400)
+      .attr('opacity', (d) => (blockWidth(d) > bh * 1.2 ? 1 : 0))
+
+    const years = x.ticks(d3.timeYear.every(1))
+    svg
+      .select('.axis')
+      .selectAll('text')
+      .data(years)
+      .join('text')
+      .attr('x', (d) => x(d))
+      .attr('y', bodyHeight + 20)
+      .attr('class', 'fill-muted-foreground text-[11px] tabular-nums')
+      .text(d3.timeFormat('%Y'))
+    svg
+      .select('.axis')
+      .selectAll('line')
+      .data(years)
+      .join('line')
+      .attr('x1', (d) => x(d))
+      .attr('x2', (d) => x(d))
+      .attr('y1', bodyHeight + 4)
+      .attr('y2', bodyHeight + 8)
+      .attr('class', 'stroke-muted-foreground')
+  }, [width, bodyHeight, onActive])
 
   useEffect(() => {
-    const svg = d3.select(ref.current).select('svg')
-    svg.selectAll('.bars rect').attr('class', (d) => barClass(d, active))
-    svg.selectAll('.labels text').attr('class', (c) => labelClass(c, active))
+    d3.select(ref.current)
+      .selectAll('.blocks g')
+      .style('opacity', (d) => (active && d.id !== active ? 0.3 : 1))
   }, [active, width])
 
   return (
     <div ref={ref} className="w-full">
       <svg width={width} height={height} className="block overflow-visible" role="img" aria-label="Career timeline">
-        <g className="grid" />
-        <g className="labels" />
-        <g className="bars" />
+        <g className="blocks" />
         <g className="axis" />
       </svg>
     </div>

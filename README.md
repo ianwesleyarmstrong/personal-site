@@ -9,5 +9,6 @@ npm run build  # outputs dist/
 ```
 
 - Content (name, links, jobs): `src/profile.js`
-- Cursor-reactive dot field: `src/components/DotField.jsx`
-- Career timeline chart: `src/components/Timeline.jsx`
+- Header key panel (Braun-style keys, grilles, dials): `src/components/KeyGrid.jsx`
+- Career timeline blocks: `src/components/Timeline.jsx`
+- Shared motifs and palette: `src/lib/shapes.js`, `src/index.css`

@@ -1,11 +1,10 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useState } from 'react'
-import { DotField } from '@/components/DotField'
+import { useRef, useState } from 'react'
+import { KeyGrid } from '@/components/KeyGrid'
+import { KeyIcon } from '@/components/KeyIcon'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Timeline } from '@/components/Timeline'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { roles } from '@/lib/career'
 import { profile } from '@/profile.js'
@@ -15,6 +14,7 @@ const NOW = roles.find((r) => r.current)
 
 export default function App() {
   const [active, setActive] = useState(null)
+  const titleRef = useRef(null)
   const { name, links } = profile
 
   return (
@@ -38,44 +38,41 @@ export default function App() {
           </nav>
         </header>
 
-        <section className="relative -mx-4 flex h-[28rem] items-end overflow-hidden px-4 pb-10 sm:-mx-6 sm:px-6">
-          <DotField />
-          <div className="relative">
+        <section className="relative h-[22rem] overflow-hidden sm:h-[26rem]">
+          <KeyGrid clearRef={titleRef} />
+          <div ref={titleRef} className="absolute bottom-0 left-0 pt-6 pr-8 pb-2">
             {NOW && (
-              <Badge variant="outline" className="mb-5 gap-2 bg-background/70 font-mono backdrop-blur">
-                <span className="size-2 rounded-full bg-brand" />
+              <p className="mb-3 flex items-center gap-2 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                <span className="size-2 rounded-full bg-rams-orange" />
                 {NOW.title} · {NOW.company}
-              </Badge>
+              </p>
             )}
-            <h1 className="text-5xl font-semibold tracking-tighter sm:text-7xl">{name}</h1>
+            <h1 className="text-5xl leading-[1.15] font-medium tracking-tight sm:text-7xl">{name}</h1>
           </div>
         </section>
 
         <section className="py-16">
-          <div className="mb-6">
-            <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Experience</h2>
-          </div>
+          <h2 className="mb-8 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Experience</h2>
 
-          <Card>
-            <CardContent>
-              <Timeline active={active} onActive={setActive} />
-            </CardContent>
-          </Card>
+          <Timeline active={active} onActive={setActive} />
 
-          <ul className="mt-6 divide-y">
+          <ul className="mt-10 divide-y border-t">
             {roles.map((role) => (
               <li
                 key={role.id}
                 onPointerEnter={() => setActive(role.id)}
                 onPointerLeave={() => setActive(null)}
-                className="-mx-3 flex items-center justify-between gap-4 rounded-lg px-3 py-3 transition-colors data-[active=true]:bg-muted"
+                className="-mx-3 flex items-center justify-between gap-4 rounded-md px-3 py-3 transition-colors data-[active=true]:bg-muted"
                 data-active={active === role.id}
               >
-                <div>
-                  <p className="font-medium">{role.title}</p>
-                  <p className="text-sm text-muted-foreground">{role.company}</p>
+                <div className="flex items-center gap-3">
+                  <KeyIcon company={role.company} />
+                  <div>
+                    <p className="font-medium">{role.title}</p>
+                    <p className="text-sm text-muted-foreground">{role.company}</p>
+                  </div>
                 </div>
-                <span className="font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                   {role.start} – {role.end}
                 </span>
               </li>
@@ -83,10 +80,8 @@ export default function App() {
           </ul>
         </section>
 
-        <footer className="border-t py-8 font-mono text-xs text-muted-foreground">
-          <span>
-            © {YEAR} {name}
-          </span>
+        <footer className="border-t py-8 text-xs text-muted-foreground">
+          © {YEAR} {name}
         </footer>
       </div>
     </TooltipProvider>

@@ -16,4 +16,16 @@ export const roles = profile.jobs.flatMap((job) =>
   })),
 )
 
-export const companies = profile.jobs.map((job) => job.company)
+// Oldest first, so the chart reads top-down through time.
+export const companies = profile.jobs.map((job) => job.company).reverse()
+
+const PAST = [
+  { fill: 'var(--rams-stone)', mark: 'var(--rams-graphite)', shape: 'grille' },
+  { fill: 'var(--rams-stone)', mark: 'var(--rams-graphite)', shape: 'ring' },
+  { fill: 'var(--rams-graphite)', mark: 'var(--background)', shape: 'dial' },
+]
+const CURRENT = { fill: 'var(--rams-orange)', mark: 'var(--background)', shape: 'key' }
+const currentCompany = roles.find((r) => r.current)?.company
+
+export const lookFor = (company) =>
+  company === currentCompany ? CURRENT : PAST[companies.indexOf(company) % PAST.length]
