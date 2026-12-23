@@ -4,7 +4,6 @@ import { addSpan, endSpan, startTrace } from '@/lib/trace'
 import { cn } from '@/lib/utils'
 
 const TOKENS = ['background', 'foreground', 'card', 'muted', 'muted-foreground', 'border', 'block', 'signal', 'highlight', 'ring']
-const PLAN_MS = 700 // how long the plan shows before apply starts
 const STEP_MS = 45 // per token during apply
 const HOLD_MS = 1800 // how long the result stays
 
@@ -22,15 +21,36 @@ function readTokens(dark) {
 
 const pad = (name) => name.padEnd(17)
 
-// A two-position slide switch: knob left for light, right for dark. Each switch is a
-// `tofu apply` on the theme's tokens: the plan prints, then the tokens change one by one.
+// A two-position slide switch: knob left for light, right for dark. Pressing it runs a
+// `tofu apply` on the theme's tokens: the plan prints and waits for yes or no. On yes,
+// the tokens change one by one.
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  const [run, setRun] = useState(null) // { from, to, changes, applied, phase: plan | apply | done, secs }
+  const [run, setRun] = useState(null) // { modes, changes, applied, phase: plan | apply | done | cancelled, secs }
   const timers = useRef([])
+  const pending = useRef(null) // { trace, wait, next, changes } while the plan waits for an answer
+  const box = useRef(null)
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
+
+  // While the plan waits: Enter approves, Escape or a click outside cancels.
+  const waiting = run?.phase === 'plan'
+  useEffect(() => {
+    if (!waiting) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') answer(false)
+    }
+    const onDown = (e) => {
+      if (!box.current?.contains(e.target)) answer(false)
+    }
+    addEventListener('keydown', onKey)
+    addEventListener('pointerdown', onDown)
+    return () => {
+      removeEventListener('keydown', onKey)
+      removeEventListener('pointerdown', onDown)
+    }
+  })
 
   function commit(next) {
     document.documentElement.classList.toggle('dark', next)
@@ -42,71 +62,82 @@ export function ThemeToggle() {
     setDark(next)
   }
 
-  function apply() {
-    if (run && run.phase !== 'done') return
+  function plan() {
+    if (run && run.phase !== 'done' && run.phase !== 'cancelled') return
     timers.current.forEach(clearTimeout)
     timers.current = []
     const next = !dark
-    const el = document.documentElement
     const trace = startTrace('tofu apply', 'theme')
-
     const planSpan = addSpan(trace, { name: 'plan' })
     const refresh = addSpan(trace, { name: 'refresh theme.tokens', parent: planSpan })
     const from = readTokens(dark)
     const to = readTokens(next)
     endSpan(trace, refresh)
     const changes = TOKENS.filter((t) => from[t] !== to[t]).map((t) => ({ name: t, from: from[t], to: to[t] }))
-    const modes = { from: dark ? 'dark' : 'light', to: next ? 'dark' : 'light' }
-    endSpan(trace, planSpan, performance.now(), `plan · 1 to change`)
-    setRun({ modes, changes, applied: 0, phase: 'plan' })
+    endSpan(trace, planSpan, performance.now(), 'plan · 1 to change')
+    const wait = addSpan(trace, { name: 'await approval' })
+    pending.current = { trace, wait, next, changes }
+    setRun({ modes: { from: dark ? 'dark' : 'light', to: next ? 'dark' : 'light' }, changes, applied: 0, phase: 'plan' })
+  }
 
-    const quick = reducedMotion()
-    const step = quick ? 0 : STEP_MS
-    const wait = quick ? 0 : PLAN_MS
-    const started = performance.now() + wait
-    let applySpan = null
-    let modify = null
+  function answer(yes) {
+    const p = pending.current
+    if (!p) return
+    pending.current = null
+    const { trace, wait, next, changes } = p
+    endSpan(trace, wait, performance.now(), yes ? 'approve · yes' : 'approve · no')
+    if (!yes) {
+      setRun((r) => ({ ...r, phase: 'cancelled' }))
+      later(() => setRun(null), HOLD_MS)
+      return
+    }
 
-    later(() => {
-      applySpan = addSpan(trace, { name: 'apply' })
-      modify = addSpan(trace, { name: 'theme.tokens: modify', parent: applySpan })
-      setRun((r) => ({ ...r, phase: 'apply' }))
-    }, wait)
+    const el = document.documentElement
+    const step = reducedMotion() ? 0 : STEP_MS
+    const started = performance.now()
+    const applySpan = addSpan(trace, { name: 'apply' })
+    const modify = addSpan(trace, { name: 'theme.tokens: modify', parent: applySpan })
+    setRun((r) => ({ ...r, phase: 'apply' }))
     changes.forEach((c, i) =>
       later(() => {
         const t = performance.now()
         el.style.setProperty(`--${c.name}`, c.to)
         addSpan(trace, { name: `set ${c.name}`, parent: modify, start: t, end: t + step })
         setRun((r) => ({ ...r, applied: i + 1 }))
-      }, wait + i * step),
+      }, i * step),
     )
-    later(
-      () => {
-        const t = performance.now()
-        commit(next)
-        for (const c of changes) el.style.removeProperty(`--${c.name}`)
-        addSpan(trace, { name: 'commit .dark', parent: applySpan, start: t, end: performance.now() })
-        endSpan(trace, modify)
-        endSpan(trace, applySpan)
-        setRun((r) => ({ ...r, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) }))
-        later(() => setRun(null), HOLD_MS)
-      },
-      wait + changes.length * step + 20,
-    )
+    later(() => {
+      const t = performance.now()
+      commit(next)
+      for (const c of changes) el.style.removeProperty(`--${c.name}`)
+      addSpan(trace, { name: 'commit .dark', parent: applySpan, start: t, end: performance.now() })
+      endSpan(trace, modify)
+      endSpan(trace, applySpan)
+      setRun((r) => ({ ...r, phase: 'done', secs: ((performance.now() - started) / 1000).toFixed(1) }))
+      later(() => setRun(null), HOLD_MS)
+    }, changes.length * step + 20)
   }
 
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <button
         type="button"
         role="switch"
         aria-checked={dark}
-        aria-label="Dark mode"
-        title={dark ? 'Light mode' : 'Dark mode'}
-        onClick={apply}
-        className="group flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase hover:text-foreground"
+        aria-expanded={waiting}
+        aria-label={`Plan a switch to ${dark ? 'light' : 'dark'} mode`}
+        onClick={() => (waiting ? answer(false) : plan())}
+        className={cn(
+          'group flex h-8 items-center gap-2 border px-2 font-mono sm:gap-2.5 sm:px-2.5 text-[10px] tracking-[0.14em] uppercase transition-colors',
+          waiting
+            ? 'border-foreground text-foreground'
+            : 'border-foreground/25 text-muted-foreground hover:border-foreground hover:text-foreground',
+        )}
       >
-        <span className="hidden sm:inline">{dark ? 'Dark' : 'Light'}</span>
+        {/* The call to action: what a press does. */}
+        <span className="whitespace-nowrap">
+          <span className="hidden sm:inline">Plan </span>→ {dark ? 'Light' : 'Dark'}
+        </span>
         <span className="relative h-4 w-8 border border-foreground/40 transition-colors group-hover:border-foreground">
           <span
             className={`absolute top-0.5 left-0.5 size-2.5 bg-foreground transition-transform duration-200 ease-out ${dark ? 'translate-x-4' : ''}`}
@@ -120,7 +151,7 @@ export function ThemeToggle() {
           aria-live="polite"
           className="absolute top-full right-0 mt-4 w-[27rem] max-w-[calc(100vw-2rem)] overflow-x-auto border border-foreground/25 bg-background p-3 font-mono text-[10px] leading-[1.55] whitespace-pre text-muted-foreground"
         >
-          <span className="text-foreground">$ tofu apply -auto-approve</span>
+          <span className="text-foreground">$ tofu apply</span>
           {'\n\n'}
           OpenTofu will perform the following actions:{'\n\n'}
           <span className="text-foreground">  # theme.tokens</span> will be updated in-place{'\n'}
@@ -136,7 +167,40 @@ export function ThemeToggle() {
           ))}
           {'    }\n\n'}
           <span className="text-foreground">Plan:</span> 0 to add, 1 to change, 0 to destroy.
-          {run.phase !== 'plan' && (
+          {'\n\n'}
+          <span className="text-foreground">Do you want to perform these actions?</span>
+          {'\n'}
+          {"  OpenTofu will perform the actions described above.\n  Only 'yes' will be accepted to approve.\n\n"}
+          {'  '}
+          <span className="text-foreground">Enter a value:</span>{' '}
+          {waiting ? (
+            <span className="inline-flex gap-1.5 align-middle">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => answer(true)}
+                className="bg-foreground px-2 text-background hover:opacity-85"
+              >
+                yes
+              </button>
+              <button
+                type="button"
+                onClick={() => answer(false)}
+                className="border border-foreground/40 px-2 text-foreground hover:border-foreground"
+              >
+                no
+              </button>
+            </span>
+          ) : (
+            <span className="text-foreground">{run.phase === 'cancelled' ? 'no' : 'yes'}</span>
+          )}
+          {run.phase === 'cancelled' && (
+            <>
+              {'\n\n'}
+              <span className="text-foreground">Apply cancelled.</span>
+            </>
+          )}
+          {(run.phase === 'apply' || run.phase === 'done') && (
             <>
               {'\n\n'}
               theme.tokens: Modifying...

@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { TabKeys } from '@/components/TabKeys'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { TraceView } from '@/components/TraceView'
+import { TraceDock } from '@/components/TraceDock'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { About } from '@/pages/About'
 import { Home } from '@/pages/Home'
@@ -26,6 +26,7 @@ if (typeof window !== 'undefined') addEventListener('click', () => (lastClick = 
 
 export default function App() {
   const { pathname } = useLocation()
+  const [tracesOpen, setTracesOpen] = useState(false)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
@@ -50,17 +51,28 @@ export default function App() {
         <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
             <TabKeys tabs={TABS} />
-            <ThemeToggle />
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Below xl there is no margin for the trace sidebar, so it opens as a drawer. */}
+              <button
+                type="button"
+                aria-expanded={tracesOpen}
+                aria-controls="traces-drawer"
+                onClick={() => setTracesOpen((o) => !o)}
+                className={`h-8 border px-2 font-mono sm:px-2.5 text-[10px] tracking-[0.14em] uppercase transition-colors xl:hidden ${
+                  tracesOpen
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-foreground/25 text-muted-foreground hover:border-foreground hover:text-foreground'
+                }`}
+              >
+                Traces
+              </button>
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 
-        {/* Traces of this page sit in the left margin on wide screens. */}
-        <aside
-          aria-label="Traces"
-          className="fixed top-14 bottom-0 left-0 hidden w-[calc((100vw-48rem)/2)] max-w-[28rem] overflow-y-auto border-r px-5 py-6 text-muted-foreground xl:block"
-        >
-          <TraceView />
-        </aside>
+        {/* Traces of this page: in the left margin on wide screens, a drawer below that. */}
+        <TraceDock open={tracesOpen} />
 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
           <Routes>

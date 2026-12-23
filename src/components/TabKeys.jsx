@@ -40,7 +40,7 @@ export function TabKeys({ tabs }) {
           }}
           className={({ isActive }) =>
             cn(
-              'relative flex items-center px-3 text-[13px] transition-colors duration-200',
+              'relative flex items-center px-2.5 text-[13px] sm:px-3 transition-colors duration-200',
               i > 0 && 'border-l border-foreground/25',
               isActive ? 'text-background' : 'text-muted-foreground hover:text-foreground',
             )
