@@ -1,6 +1,6 @@
 # personal-site
 
-Personal site: React + Vite, shadcn/ui (Tailwind v4), and d3.
+Personal site: React + Vite, shadcn/ui (Tailwind v4), d3 and React Router.
 
 ```sh
 npm install
@@ -9,6 +9,19 @@ npm run build  # outputs dist/
 ```
 
 - Content (name, links, jobs): `src/profile.js`
-- Header panel, one motif per row (repp ties, floral bandanas, jacket snaps): `src/components/KeyGrid.jsx`
-- Career timeline blocks: `src/components/Timeline.jsx`
-- Square patterns: `src/lib/shapes.js` · palette (cream light, navy dark): `src/index.css`
+- Tabs: "Work" plus each entry in `src/sections.js`
+- Posts: one Markdown file per post in `src/content/<tab>/`, for example `src/content/writing/first-post.md`:
+
+  ```md
+  ---
+  title: First post
+  date: 2026-12-23
+  ---
+
+  Body in Markdown.
+  ```
+
+  Add `draft: true` to show a post only in `npm run dev`.
+- Career timeline: `src/components/Timeline.jsx` · palette: `src/index.css`
+
+The site uses real URL paths (`/writing/first-post`). The host must send unknown paths to `index.html`; Netlify, Vercel and Cloudflare Pages can do this with one rewrite rule.

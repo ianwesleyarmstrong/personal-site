@@ -1,82 +1,80 @@
-import { ArrowUpRight } from 'lucide-react'
-import { useState } from 'react'
-import { KeyGrid } from '@/components/KeyGrid'
+import { useEffect } from 'react'
+import { NavLink, Route, Routes, useLocation } from 'react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { Timeline } from '@/components/Timeline'
-import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { roles } from '@/lib/career'
+import { cn } from '@/lib/utils'
+import { Home } from '@/pages/Home'
+import { NotFound } from '@/pages/NotFound'
+import { Post } from '@/pages/Post'
+import { Section } from '@/pages/Section'
 import { profile } from '@/profile.js'
+import { sections } from '@/sections'
 
 const YEAR = new Date().getFullYear()
-const NOW = roles.find((r) => r.current)
+const TABS = [{ to: '/', label: 'Work', end: true }, ...sections.map((s) => ({ to: `/${s.slug}`, label: s.label }))]
+
+function Tab({ to, label, end }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        cn(
+          'relative flex items-center px-3 text-sm transition-colors',
+          'after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:bg-foreground after:transition-opacity',
+          isActive ? 'text-foreground after:opacity-100' : 'text-muted-foreground after:opacity-0 hover:text-foreground',
+        )
+      }
+    >
+      {label}
+    </NavLink>
+  )
+}
 
 export default function App() {
-  const [active, setActive] = useState(null)
-  const { name, links } = profile
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <TooltipProvider>
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <header className="flex items-center justify-end py-6">
-          <nav className="flex items-center gap-1">
-            {links.map((link) => (
-              <Button
-                key={link.label}
-                variant="ghost"
-                size="sm"
-                nativeButton={false}
-                render={<a href={link.href} target="_blank" rel="noreferrer" />}
-              >
-                {link.label}
-                <ArrowUpRight className="text-muted-foreground" />
-              </Button>
-            ))}
-            <ThemeToggle />
-          </nav>
+      <div className="flex min-h-svh flex-col">
+        <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur">
+          <div className="mx-auto flex h-12 max-w-3xl items-stretch justify-between px-4 sm:px-6">
+            <nav className="-ml-3 flex">
+              {TABS.map((tab) => (
+                <Tab key={tab.to} {...tab} />
+              ))}
+            </nav>
+            <div className="-mr-2 flex items-center">
+              <ThemeToggle />
+            </div>
+          </div>
         </header>
 
-        <section className="pt-4">
-          <KeyGrid />
-          <div className="mt-10">
-            {NOW && (
-              <p className="mb-3 flex items-center gap-2 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                <span className="size-2 rounded-full bg-flower-red" />
-                {NOW.title} · {NOW.company}
-              </p>
-            )}
-            <h1 className="text-5xl leading-[1.15] tracking-tight sm:text-6xl">{name}</h1>
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 sm:px-6">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/:section" element={<Section />} />
+            <Route path="/:section/:slug" element={<Post />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+
+        <footer className="border-t">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6">
+            <span>
+              © {YEAR} {profile.name}
+            </span>
+            <span className="flex gap-4">
+              {profile.links.map((link) => (
+                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="hover:text-foreground">
+                  {link.label} ↗
+                </a>
+              ))}
+            </span>
           </div>
-        </section>
-
-        <section className="py-16">
-          <h2 className="mb-8 text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">Experience</h2>
-
-          <Timeline active={active} onActive={setActive} />
-
-          <ul className="mt-10 divide-y border-t">
-            {roles.map((role) => (
-              <li
-                key={role.id}
-                onPointerEnter={() => setActive(role.id)}
-                onPointerLeave={() => setActive(null)}
-                className="-mx-3 flex items-center justify-between gap-4 rounded-md px-3 py-3 transition-colors data-[active=true]:bg-muted"
-                data-active={active === role.id}
-              >
-                <div>
-                  <p>{role.title}</p>
-                  <p className="text-sm text-muted-foreground italic">{role.company}</p>
-                </div>
-                <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                  {role.start} – {role.end}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <footer className="border-t py-8 text-xs text-muted-foreground">
-          © {YEAR} {name}
         </footer>
       </div>
     </TooltipProvider>

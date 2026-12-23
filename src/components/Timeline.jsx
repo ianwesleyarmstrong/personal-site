@@ -1,8 +1,8 @@
 import * as d3 from 'd3'
 import { useEffect, useRef, useState } from 'react'
-import { companies, lookFor, roles } from '@/lib/career'
+import { blockFill, companies, roles } from '@/lib/career'
 
-const ROW = 40
+const ROW = 32
 const GAP = 8
 const AXIS = 28
 // Most recent company on the top row.
@@ -35,7 +35,7 @@ export function Timeline({ active, onActive }) {
       .range([0, bodyHeight + GAP])
       .paddingInner(GAP / (ROW + GAP))
     const bh = y.bandwidth()
-    const blockWidth = (d) => Math.max(bh * 0.5, x(d.to) - x(d.from) - 3)
+    const blockWidth = (d) => Math.max(bh * 0.5, x(d.to) - x(d.from) - 2)
     // Short blocks near the end keep their minimum width without running past the chart.
     const blockX = (d) => Math.min(x(d.from), width - blockWidth(d))
 
@@ -61,8 +61,7 @@ export function Timeline({ active, onActive }) {
       .attr('x', blockX)
       .attr('y', (d) => y(d.company))
       .attr('height', bh)
-      .attr('rx', 6)
-      .style('fill', (d) => lookFor(d.company).fill)
+      .style('fill', (d) => blockFill(d.company))
     if (intro) {
       rects
         .transition()
@@ -72,15 +71,14 @@ export function Timeline({ active, onActive }) {
         .attr('width', blockWidth)
     } else rects.attr('width', blockWidth)
 
-
     const years = x.ticks(d3.timeYear.every(1))
     svg
       .select('.axis')
       .selectAll('text')
       .data(years)
       .join('text')
-      .attr('x', (d) => x(d))
-      .attr('y', bodyHeight + 20)
+      .attr('x', (d) => x(d) + 4)
+      .attr('y', bodyHeight + GAP + 16)
       .attr('class', 'fill-muted-foreground text-[11px] tabular-nums')
       .text(d3.timeFormat('%Y'))
     svg
@@ -90,9 +88,16 @@ export function Timeline({ active, onActive }) {
       .join('line')
       .attr('x1', (d) => x(d))
       .attr('x2', (d) => x(d))
-      .attr('y1', bodyHeight + 4)
-      .attr('y2', bodyHeight + 8)
+      .attr('y1', bodyHeight + GAP)
+      .attr('y2', bodyHeight + GAP + 5)
       .attr('class', 'stroke-muted-foreground')
+    svg
+      .select('.axis')
+      .selectAll('path')
+      .data([0])
+      .join('path')
+      .attr('d', `M0,${bodyHeight + GAP}H${width}`)
+      .attr('class', 'stroke-border')
   }, [width, bodyHeight, onActive])
 
   useEffect(() => {
