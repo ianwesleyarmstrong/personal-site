@@ -1,18 +1,19 @@
 import * as d3 from 'd3'
 import { useEffect, useRef } from 'react'
-import { shapes } from '@/lib/shapes'
+import { TILE as S, TILE_RADIUS, shapes } from '@/lib/shapes'
 
 const COLS = 10
 const ROWS = 3
-const S = 100 // key size in viewBox units; the SVG scales as one picture, so nothing reflows on resize
+// The SVG scales as one picture (viewBox), so nothing reflows on resize.
 const GAP = 5
-const KINDS = ['blank', 'blank', 'key', 'ring', 'dial', 'half', 'slot', 'grille', 'grille']
+const KINDS = ['blank', 'blank', 'repp', 'reppWide', 'reppPair', 'paisley', 'medallion', 'bandana', 'fan']
 
-// Mostly stone keys with graphite marks; orange and olive appear rarely, as on a Braun panel.
+// Mostly plain and navy squares; burgundy and forest show up like a tie or a bandana, brass now and then.
 function roll(key, rand) {
   const p = rand()
-  key.fill = p < 0.06 ? 'var(--rams-orange)' : p < 0.09 ? 'var(--rams-olive)' : p < 0.2 ? 'var(--rams-graphite)' : 'var(--rams-stone)'
-  key.mark = key.fill === 'var(--rams-stone)' ? (rand() < 0.08 ? 'var(--rams-orange)' : 'var(--rams-graphite)') : 'var(--background)'
+  key.fill = p < 0.1 ? 'var(--burgundy)' : p < 0.15 ? 'var(--forest)' : p < 0.42 ? 'var(--tile-strong)' : 'var(--tile)'
+  const q = rand()
+  key.mark = key.fill === 'var(--tile)' ? (q < 0.1 ? 'var(--burgundy)' : 'var(--tile-mark)') : q < 0.12 ? 'var(--brass)' : 'var(--on-tile)'
   key.kind = KINDS[Math.floor(rand() * KINDS.length)]
   key.turn = (key.turn ?? 0) + 90 * (1 + Math.floor(rand() * 3))
 }
@@ -40,7 +41,7 @@ export function KeyGrid() {
         .attr('transform', scaled(0.9))
         .on('end', () => {
           inner.select('rect').style('fill', key.fill)
-          inner.select('path').attr('d', shapes[key.kind](S)).style('fill', key.mark)
+          inner.select('path').attr('d', shapes[key.kind]).style('fill', key.mark)
         })
         .transition()
         .duration(380)
@@ -49,6 +50,16 @@ export function KeyGrid() {
       inner.select('path').transition().duration(520).attr('transform', `rotate(${key.turn} ${S / 2} ${S / 2})`)
     }
 
+    svg
+      .append('defs')
+      .append('clipPath')
+      .attr('id', 'key-clip')
+      .append('rect')
+      .attr('x', GAP)
+      .attr('y', GAP)
+      .attr('width', S - GAP * 2)
+      .attr('height', S - GAP * 2)
+      .attr('rx', TILE_RADIUS)
     const g = svg
       .selectAll('g.key')
       .data(keys)
@@ -65,12 +76,13 @@ export function KeyGrid() {
       .attr('y', GAP)
       .attr('width', S - GAP * 2)
       .attr('height', S - GAP * 2)
-      .attr('rx', 14)
+      .attr('rx', TILE_RADIUS)
       .style('fill', (d) => d.fill)
     inner
       .append('path')
       .attr('fill-rule', 'evenodd')
-      .attr('d', (d) => shapes[d.kind](S))
+      .attr('d', (d) => shapes[d.kind])
+      .attr('clip-path', 'url(#key-clip)')
       .attr('transform', (d) => `rotate(${d.turn} ${S / 2} ${S / 2})`)
       .style('fill', (d) => d.mark)
 

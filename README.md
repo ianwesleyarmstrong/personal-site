@@ -9,6 +9,6 @@ npm run build  # outputs dist/
 ```
 
 - Content (name, links, jobs): `src/profile.js`
-- Header key panel (Braun-style keys, grilles, dials): `src/components/KeyGrid.jsx`
+- Header panel of repp-stripe and bandana squares: `src/components/KeyGrid.jsx`
 - Career timeline blocks: `src/components/Timeline.jsx`
-- Shared motifs and palette: `src/lib/shapes.js`, `src/index.css`
+- Square patterns: `src/lib/shapes.js` · palette (cream light, navy dark): `src/index.css`

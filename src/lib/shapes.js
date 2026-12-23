@@ -1,19 +1,36 @@
-// Braun-style motifs as SVG path strings inside an s×s tile.
+// Square patterns from repp ties and bandanas, drawn on a 100-unit tile.
+// Marks may run past the tile edge; callers clip them to the square.
 const circle = (cx, cy, r) => `M${cx - r},${cy}a${r},${r} 0 1 0 ${r * 2},0a${r},${r} 0 1 0 ${-r * 2},0Z`
 
-export const shapes = {
-  blank: () => '',
-  key: (s) => circle(s / 2, s / 2, s * 0.3),
-  ring: (s) => circle(s / 2, s / 2, s * 0.3) + circle(s / 2, s / 2, s * 0.21),
-  dial: (s) => circle(s / 2, s / 2, s * 0.3) + circle(s / 2, s / 2, s * 0.21) + circle(s / 2, s * 0.37, s * 0.045),
-  half: (s) => `M${s * 0.2},${s * 0.55}a${s * 0.3},${s * 0.3} 0 0 1 ${s * 0.6},0Z`,
-  slot: (s) => {
-    const w = s * 0.5, h = s * 0.1, x = (s - w) / 2, y = (s - h) / 2, r = h / 2
-    return `M${x + r},${y}h${w - h}a${r},${r} 0 0 1 0,${h}h${h - w}a${r},${r} 0 0 1 0,${-h}Z`
-  },
-  grille: (s) => {
-    let d = ''
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) d += circle(s * (0.26 + i * 0.16), s * (0.26 + j * 0.16), s * 0.035)
-    return d
-  },
+// A bar of length l and width w, centred on (cx, cy), along the "/" diagonal like a repp stripe.
+const stripe = (cx, cy, l, w) => {
+  const a = -Math.PI / 4
+  const [c, s] = [Math.cos(a), Math.sin(a)]
+  const pts = [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]]
+  return 'M' + pts.map(([x, y]) => `${cx + x * c - y * s},${cy + x * s + y * c}`).join('L') + 'Z'
 }
+
+const ring = (n, r, dot, phase = 0) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = phase + (i * 2 * Math.PI) / n
+    return circle(50 + r * Math.cos(a), 50 + r * Math.sin(a), dot)
+  }).join('')
+
+const unit = {
+  blank: '',
+  repp: stripe(50, 50, 160, 9) + stripe(28, 28, 160, 9) + stripe(72, 72, 160, 9),
+  reppWide: stripe(42, 42, 160, 18) + stripe(64, 64, 160, 5),
+  reppPair: stripe(36, 36, 160, 5) + stripe(46, 46, 160, 5) + stripe(76, 76, 160, 12),
+  paisley:
+    'M60,16C42,30 24,44 26,64C28,82 52,88 65,77C78,66 73,47 60,45C51,44 49,34 60,16Z' +
+    circle(49, 65, 9) +
+    circle(49, 65, 3.5),
+  medallion: circle(50, 50, 9) + ring(8, 22, 5.5) + ring(16, 36, 2.4, Math.PI / 16),
+  bandana: ring(20, 38, 2.6) + circle(50, 50, 4) + ring(4, 10, 4, Math.PI / 4),
+  fan: circle(0, 0, 46) + circle(0, 0, 36) + circle(0, 0, 26) + circle(0, 0, 16),
+}
+
+// Paths are in TILE units; scale them with an SVG transform, never by rewriting numbers (arc flags must stay 0/1).
+export const TILE = 100
+export const TILE_RADIUS = 10
+export const shapes = unit

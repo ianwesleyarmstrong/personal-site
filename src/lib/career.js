@@ -20,11 +20,11 @@ export const roles = profile.jobs.flatMap((job) =>
 export const companies = profile.jobs.map((job) => job.company).reverse()
 
 const PAST = [
-  { fill: 'var(--rams-stone)', mark: 'var(--rams-graphite)', shape: 'grille' },
-  { fill: 'var(--rams-stone)', mark: 'var(--rams-graphite)', shape: 'ring' },
-  { fill: 'var(--rams-graphite)', mark: 'var(--background)', shape: 'dial' },
+  { fill: 'var(--tile)', mark: 'var(--tile-mark)', shape: 'repp' },
+  { fill: 'var(--tile)', mark: 'var(--tile-mark)', shape: 'paisley' },
+  { fill: 'var(--tile-strong)', mark: 'var(--on-tile)', shape: 'medallion' },
 ]
-const CURRENT = { fill: 'var(--rams-orange)', mark: 'var(--background)', shape: 'key' }
+const CURRENT = { fill: 'var(--burgundy)', mark: 'var(--on-tile)', shape: 'reppWide' }
 const currentCompany = roles.find((r) => r.current)?.company
 
 export const lookFor = (company) =>
