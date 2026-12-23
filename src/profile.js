@@ -4,12 +4,12 @@ export const profile = {
   name: 'Ian Wesley Armstrong',
   location: 'New York City',
   role: 'Software engineer',
-  // In the order they feed into each other. Descriptions to come; add `body` to any of them.
+  // In the order they feed into each other.
   interests: [
-    { title: 'Infrastructure as code' },
-    { title: 'Data quality' },
-    { title: 'ML research' },
-    { title: 'Observability' },
+    { title: 'Infrastructure as code', body: 'Compute for large data systems, kept in code.' },
+    { title: 'Data quality', body: 'Clean schemas, reliable systems, data for decisions.' },
+    { title: 'ML research', body: 'RL environments, raw text to data, ML platforms.' },
+    { title: 'Observability', body: 'What infrastructure, compute, and agents do, and why.' },
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
