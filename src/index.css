@@ -45,14 +45,14 @@ nav { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
 section { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
 
 .jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
-.jobs li { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; }
-.dates { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; padding-top: 0.2rem; }
-.company { color: var(--muted); }
-.jobs p { color: var(--muted); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.dates { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.roles { list-style: none; margin: 0.25rem 0 0; padding: 0; color: var(--muted); }
+.roles.multi { margin-top: 0.5rem; padding-left: 1rem; border-left: 1px solid var(--rule); display: grid; gap: 0.3rem; }
 
 footer { margin-top: 5rem; color: var(--muted); font-size: 0.8rem; }
 
 @media (max-width: 520px) {
   main { padding-top: 3.5rem; }
-  .jobs li { grid-template-columns: 1fr; gap: 0.2rem; }
+  .row { flex-direction: column; gap: 0; }
 }

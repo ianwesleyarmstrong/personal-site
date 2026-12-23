@@ -1,27 +1,33 @@
 // Edit this file to update the site's content.
+// Each job lists its roles newest first.
 export const profile = {
   name: 'Ian Armstrong',
-  tagline: 'Software engineer.',
-  bio: 'TODO: a sentence or two about what you work on and what you care about.',
+  tagline: 'AI and data engineer.',
+  bio: '',
   links: [
     { label: 'GitHub', href: 'https://github.com/ianwesleyarmstrong' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ianwesleyarmstrong/' },
-    { label: 'Email', href: 'mailto:TODO@example.com' },
   ],
   jobs: [
     {
-      company: 'TODO Company',
-      role: 'TODO Role',
-      start: '2024',
-      end: 'Present',
-      summary: 'TODO: one line on what you built or owned.',
+      company: 'Stealth',
+      roles: [{ title: 'Member of Technical Staff', start: 'Nov 2026', end: 'Present' }],
     },
     {
-      company: 'TODO Previous Company',
-      role: 'TODO Role',
-      start: '2021',
-      end: '2024',
-      summary: 'TODO: one line on what you built or owned.',
+      company: 'DoorDash',
+      roles: [
+        { title: 'Senior AI Engineer', start: 'Oct 2026', end: 'Nov 2026' },
+        { title: 'AI Engineer', start: 'Apr 2025', end: 'Oct 2026' },
+        { title: 'Data Engineer', start: 'Jan 2024', end: 'Apr 2025' },
+      ],
+    },
+    {
+      company: 'Revelio Labs',
+      roles: [{ title: 'Senior Data Infrastructure Engineer', start: 'Sep 2022', end: 'Dec 2023' }],
+    },
+    {
+      company: 'Progressive Insurance',
+      roles: [{ title: 'Software Engineer, Data Platform', start: 'Oct 2021', end: 'Sep 2022' }],
     },
   ],
 }
