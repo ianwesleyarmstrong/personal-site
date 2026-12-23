@@ -12,7 +12,7 @@ export const profile = {
     { area: 'Languages', tools: 'Python, Go, TypeScript (React), SQL' },
     { area: 'Systems', tools: 'Bazel, gRPC, Kata Containers (sandboxing)' },
     { area: 'Infrastructure', tools: 'Kubernetes, OpenTofu / Terraform, Argo CD, AWS' },
-    { area: 'Data', tools: 'Postgres, ClickHouse, Iceberg' },
+    { area: 'Data', tools: 'Postgres, ClickHouse, Snowflake, DuckDB, Iceberg, dbt, Airflow, Dagster' },
     { area: 'Observability', tools: 'Prometheus, Grafana, OpenTelemetry, Loki, Tempo' },
   ],
   // In the order they feed into each other.
