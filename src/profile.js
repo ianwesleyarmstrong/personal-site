@@ -8,7 +8,7 @@ export const profile = {
   interests: [
     { title: 'Infrastructure as code', body: 'Compute for large data systems, kept in code.' },
     { title: 'Data quality', body: 'Clean schemas, reliable systems, data for decisions.' },
-    { title: 'ML research', body: 'RL environments, raw text to data, ML platforms.' },
+    { title: 'ML research', body: 'RL environments, and the data feedback loops that improve them.' },
     { title: 'Observability', body: 'What infrastructure, compute, and agents do, and why.' },
   ],
   links: [
