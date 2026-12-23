@@ -22,6 +22,6 @@ npm run build  # outputs dist/
   ```
 
   Add `draft: true` to show a post only in `npm run dev`.
-- Career timeline: `src/components/Timeline.jsx` · palette (Seviva colors: white and black grounds, solid blue, yellow and red): `src/index.css`
+- Career timeline: `src/components/Timeline.jsx` · palette (Seviva Warm Vellum: paper and ink, terracotta accent): `src/index.css`
 
 The site uses real URL paths (`/writing/first-post`). The host must send unknown paths to `index.html`; Netlify, Vercel and Cloudflare Pages can do this with one rewrite rule.
