@@ -6,13 +6,15 @@ import { shapes } from '@/lib/shapes'
 const ROW = 40
 const GAP = 8
 const AXIS = 28
+// Most recent company on the top row.
+const rows = [...companies].reverse()
 
 // Career as blocks: one row per company, one block per role, width = time in the role.
 export function Timeline({ active, onActive }) {
   const ref = useRef(null)
   const [width, setWidth] = useState(0)
   const drawn = useRef(false)
-  const bodyHeight = companies.length * (ROW + GAP) - GAP
+  const bodyHeight = rows.length * (ROW + GAP) - GAP
   const height = bodyHeight + AXIS
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function Timeline({ active, onActive }) {
       .range([0, width])
     const y = d3
       .scaleBand()
-      .domain(companies)
+      .domain(rows)
       .range([0, bodyHeight + GAP])
       .paddingInner(GAP / (ROW + GAP))
     const bh = y.bandwidth()
@@ -66,7 +68,7 @@ export function Timeline({ active, onActive }) {
     if (intro) {
       rects
         .transition()
-        .delay((_, i) => (roles.length - 1 - i) * 140)
+        .delay((_, i) => i * 140)
         .duration(700)
         .ease(d3.easeCubicOut)
         .attr('width', blockWidth)
@@ -84,7 +86,7 @@ export function Timeline({ active, onActive }) {
     if (intro) {
       marks
         .transition()
-        .delay((_, i) => 400 + (roles.length - 1 - i) * 140)
+        .delay((_, i) => 400 + i * 140)
         .duration(400)
         .attr('opacity', markOpacity)
     } else marks.attr('opacity', markOpacity)
