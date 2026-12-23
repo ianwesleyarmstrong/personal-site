@@ -19,7 +19,6 @@ function readTokens(dark) {
   return values
 }
 
-const pad = (name) => name.padEnd(17)
 
 // A two-position slide switch: knob left for light, right for dark. Pressing it runs a
 // `tofu apply` on the theme's tokens: the plan prints and waits for yes or no. On yes,
@@ -146,73 +145,81 @@ export function ThemeToggle() {
       </button>
 
       {run && (
-        <pre
+        <div
           role="status"
           aria-live="polite"
-          className="absolute top-full right-0 mt-4 w-[27rem] max-w-[calc(100vw-2rem)] overflow-x-auto border border-foreground/25 bg-background p-3 font-mono text-[10px] leading-[1.55] whitespace-pre text-muted-foreground"
+          className="absolute top-full right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] border border-foreground/25 bg-background font-mono text-[11px] text-muted-foreground"
         >
-          <span className="text-foreground">$ tofu apply</span>
-          {'\n\n'}
-          OpenTofu will perform the following actions:{'\n\n'}
-          <span className="text-foreground">  # theme.tokens</span> will be updated in-place{'\n'}
-          <span className="text-signal">  ~</span> resource <span className="text-foreground">&quot;theme&quot; &quot;tokens&quot;</span> {'{'}
-          {'\n'}
-          <span className="text-signal">      ~</span> {pad('mode')}= &quot;{run.modes.from}&quot; -&gt;{' '}
-          <span className="text-foreground">&quot;{run.modes.to}&quot;</span>
-          {'\n'}
-          {run.changes.map((c, i) => (
-            <span key={c.name} className={cn(i < run.applied && 'text-foreground')}>
-              <span className="text-signal">      ~</span> {pad(c.name)}= &quot;{c.from}&quot; -&gt; &quot;{c.to}&quot;{'\n'}
+          {/* Command and the one resource it changes */}
+          <div className="flex h-8 items-center justify-between border-b border-foreground/15 px-3">
+            <span className="text-foreground">$ tofu apply</span>
+            <span>
+              <span className="text-signal">~</span> theme.tokens
             </span>
-          ))}
-          {'    }\n\n'}
-          <span className="text-foreground">Plan:</span> 0 to add, 1 to change, 0 to destroy.
-          {'\n\n'}
-          <span className="text-foreground">Do you want to perform these actions?</span>
-          {'\n'}
-          {"  OpenTofu will perform the actions described above.\n  Only 'yes' will be accepted to approve.\n\n"}
-          {'  '}
-          <span className="text-foreground">Enter a value:</span>{' '}
-          {waiting ? (
-            <span className="inline-flex gap-1.5 align-middle">
-              <button
-                type="button"
-                autoFocus
-                onClick={() => answer(true)}
-                className="bg-foreground px-2 text-background hover:opacity-85"
-              >
-                yes
-              </button>
-              <button
-                type="button"
-                onClick={() => answer(false)}
-                className="border border-foreground/40 px-2 text-foreground hover:border-foreground"
-              >
-                no
-              </button>
-            </span>
-          ) : (
-            <span className="text-foreground">{run.phase === 'cancelled' ? 'no' : 'yes'}</span>
-          )}
-          {run.phase === 'cancelled' && (
-            <>
-              {'\n\n'}
-              <span className="text-foreground">Apply cancelled.</span>
-            </>
-          )}
-          {(run.phase === 'apply' || run.phase === 'done') && (
-            <>
-              {'\n\n'}
-              theme.tokens: Modifying...
-              {run.phase === 'done' && (
-                <>
-                  {'\n'}theme.tokens: Modifications complete after {run.secs}s{'\n\n'}
-                  <span className="text-foreground">Apply complete! Resources: 0 added, 1 changed, 0 destroyed.</span>
-                </>
-              )}
-            </>
-          )}
-        </pre>
+          </div>
+
+          {/* The diff: one row per attribute, old → new */}
+          <ul className="px-3 py-2">
+            {[{ name: 'mode', from: run.modes.from, to: run.modes.to, text: true }, ...run.changes].map((c, i) => {
+              const done = c.text ? run.phase === 'done' : i - 1 < run.applied
+              return (
+                <li
+                  key={c.name}
+                  className={cn(
+                    'grid h-5 grid-cols-[8.5rem_1fr] items-center transition-colors',
+                    done && run.phase !== 'cancelled' && 'text-foreground',
+                  )}
+                >
+                  <span className="truncate">{c.name}</span>
+                  {c.text ? (
+                    <span>
+                      {c.from} → {c.to}
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5">
+                      <span className="size-2.5 border border-foreground/20" style={{ background: c.from }} />
+                      <span>→</span>
+                      <span className="size-2.5 border border-foreground/20" style={{ background: c.to }} />
+                      <span className="ml-1">{c.to}</span>
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* Prompt, then status */}
+          <div className="flex h-11 items-center justify-between gap-3 border-t border-foreground/15 px-3">
+            {waiting ? (
+              <>
+                <span>Plan: 1 to change</span>
+                <span className="flex gap-1.5">
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => answer(true)}
+                    className="h-8 bg-foreground px-3 text-background hover:opacity-85"
+                  >
+                    yes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => answer(false)}
+                    className="h-8 border border-foreground/25 px-3 text-foreground hover:border-foreground"
+                  >
+                    no
+                  </button>
+                </span>
+              </>
+            ) : (
+              <span className={cn(run.phase !== 'apply' && 'text-foreground')}>
+                {run.phase === 'apply' && `Applying… ${run.applied}/${run.changes.length}`}
+                {run.phase === 'done' && `Apply complete · 1 changed · ${run.secs}s`}
+                {run.phase === 'cancelled' && 'Apply cancelled · 0 changed'}
+              </span>
+            )}
+          </div>
+        </div>
       )}
     </div>
   )
