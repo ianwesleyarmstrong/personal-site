@@ -54,24 +54,24 @@
 }
 
 :root {
-    --background: #f7f1e3;
-    --foreground: #211b13;
-    --card: #fbf7ec;
-    --card-foreground: #211b13;
-    --popover: #211b13;
-    --popover-foreground: #fbf7ec;
-    --primary: #211b13;
-    --primary-foreground: #fbf7ec;
-    --secondary: #efe7d6;
-    --secondary-foreground: #211b13;
-    --muted: #efe7d6;
-    --muted-foreground: #61533e;
-    --accent: #e4d9c2;
-    --accent-foreground: #211b13;
+    --background: #f1f0eb;
+    --foreground: #18191b;
+    --card: #f7f6f2;
+    --card-foreground: #18191b;
+    --popover: #18191b;
+    --popover-foreground: #f7f6f2;
+    --primary: #18191b;
+    --primary-foreground: #f7f6f2;
+    --secondary: #e7e6e0;
+    --secondary-foreground: #18191b;
+    --muted: #e7e6e0;
+    --muted-foreground: #5d5e62;
+    --accent: #dedcd5;
+    --accent-foreground: #18191b;
     --destructive: oklch(0.577 0.245 27.325);
-    --border: #d9ceb8;
-    --input: #d9ceb8;
-    --ring: #ba452b;
+    --border: #d6d5ce;
+    --input: #d6d5ce;
+    --ring: #0e7470;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -86,31 +86,32 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
-    --block: #211b13;
-    --signal: #ba452b;
-    --highlight: #eab49e;
-    --alert: #b22417;
+    --block: #c9c8c1;
+    --signal: #0e7470;
+    --highlight: #b9dcd8;
+    --alert: #b3261e;
+    --block-current: #18191b;
 }
 
 .dark {
-    --background: #161411;
-    --foreground: #d5bc93;
-    --card: #1b1814;
-    --card-foreground: #d5bc93;
-    --popover: #d5bc93;
-    --popover-foreground: #161411;
-    --primary: #d5bc93;
-    --primary-foreground: #161411;
-    --secondary: #1e1b16;
-    --secondary-foreground: #d5bc93;
-    --muted: #1e1b16;
-    --muted-foreground: #a39070;
-    --accent: #2b261e;
-    --accent-foreground: #d5bc93;
+    --background: #141517;
+    --foreground: #e6e5df;
+    --card: #191a1d;
+    --card-foreground: #e6e5df;
+    --popover: #e6e5df;
+    --popover-foreground: #141517;
+    --primary: #e6e5df;
+    --primary-foreground: #141517;
+    --secondary: #1e2023;
+    --secondary-foreground: #e6e5df;
+    --muted: #1e2023;
+    --muted-foreground: #9a9b9f;
+    --accent: #26282c;
+    --accent-foreground: #e6e5df;
     --destructive: oklch(0.704 0.191 22.216);
-    --border: #342e24;
-    --input: #342e24;
-    --ring: #ba452b;
+    --border: #2d2f33;
+    --input: #2d2f33;
+    --ring: #3fb3ab;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -124,10 +125,11 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
-    --block: #a88f68;
-    --signal: #ba452b;
-    --highlight: #eab49e;
+    --block: #3b3d42;
+    --signal: #3fb3ab;
+    --highlight: #1f5a57;
     --alert: #f07568;
+    --block-current: #e6e5df;
 }
 
 @layer base {
@@ -142,7 +144,7 @@
     }
   ::selection {
     background: var(--highlight);
-    color: #211b13;
+    color: var(--foreground);
   }
   :focus-visible {
     outline: 2px solid var(--ring);

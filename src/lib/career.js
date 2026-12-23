@@ -21,5 +21,5 @@ export const companies = profile.jobs.map((job) => job.company).reverse()
 
 const currentCompany = roles.find((r) => r.current)?.company
 
-// One ink for the past, the signal colour for the current company.
-export const blockFill = (company) => (company === currentCompany ? 'var(--signal)' : 'var(--block)')
+// Light grey for past companies, solid ink for the current one.
+export const blockFill = (company) => (company === currentCompany ? 'var(--block-current)' : 'var(--block)')
