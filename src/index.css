@@ -1,0 +1,13 @@
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --link: #0b5fff;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111; --fg: #eee; --link: #7aa7ff; }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); }
+main { max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
+a { color: var(--link); }
