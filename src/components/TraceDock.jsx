@@ -18,7 +18,7 @@ function storedWidth() {
 }
 
 // The trace panel, docked full height to the left edge. Its top row lines up with the site
-// header. It has a reserved column on xl screens and is a drawer below that. Drag its
+// header. It has a reserved column from 900px up and is a drawer below that. Drag its
 // right edge (or use the arrow keys on it) to resize; double-click the edge to reset.
 export function TraceDock({ open, onOpen, onClose }) {
   const [width, setWidth] = useState(storedWidth) // null: the default dock width
@@ -62,7 +62,7 @@ export function TraceDock({ open, onOpen, onClose }) {
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && window.innerWidth < 1280 && onClose()
+    const onKey = (e) => e.key === 'Escape' && window.innerWidth < 900 && onClose()
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [open, onClose])
