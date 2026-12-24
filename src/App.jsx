@@ -85,7 +85,7 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      <div data-traces={tracesOpen} className="flex min-h-svh flex-col pl-rail xl:data-[traces=true]:pl-dock">
+      <div data-traces={tracesOpen} className="flex min-h-svh flex-col pl-rail min-[900px]:data-[traces=true]:pl-dock">
         <header className="sticky top-0 z-10 border-b bg-background">
           <div className="sheet toolbar">
             <TabKeys tabs={TABS} />
